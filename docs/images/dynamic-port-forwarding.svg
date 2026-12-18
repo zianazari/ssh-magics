@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif">
+<defs><marker id="m-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker><marker id="m-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="m-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9333ea"/></marker><marker id="m-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="m-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker><marker id="m-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="m-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0d9488"/></marker>
+<linearGradient id="tun" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#fde68a"/><stop offset="0.5" stop-color="#f59e0b"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+<linearGradient id="tunv" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#fde68a"/><stop offset="0.5" stop-color="#f59e0b"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+<pattern id="brick" width="14" height="12" patternUnits="userSpaceOnUse">
+<rect width="14" height="12" fill="#b91c1c"/><path d="M0,6 H14 M7,0 V6 M0,6 V12" stroke="#fecaca" stroke-width="1.2"/></pattern>
+<filter id="sh" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.15"/></filter>
+</defs>
+<rect width="1000" height="600" rx="16" fill="#ffffff"/>
+<text x="500.0" y="42" text-anchor="middle" font-size="24" font-weight="700" fill="#0f172a">Dynamic Port Forwarding  (ssh -D)  —  SOCKS proxy</text>
+<rect x="605" y="60" width="380" height="380" rx="18" fill="#fff7ed" stroke="#ea580c" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="795" y="428" text-anchor="middle" font-size="13" font-weight="700" fill="#ea580c">Private network (only the server can reach it)</text>
+<rect x="30" y="70" width="330" height="250" rx="14" fill="#eff6ff" filter="url(#sh)"/>
+<rect x="30" y="70" width="330" height="40" rx="14" fill="#2563eb"/><rect x="30" y="90" width="330" height="20" fill="#2563eb"/>
+<rect x="30" y="70" width="330" height="250" rx="14" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+<text x="195.0" y="97" text-anchor="middle" font-size="17" font-weight="700" fill="#ffffff">Your machine</text>
+<rect x="640" y="75" width="310" height="150" rx="14" fill="#f0fdf4" filter="url(#sh)"/>
+<rect x="640" y="75" width="310" height="40" rx="14" fill="#16a34a"/><rect x="640" y="95" width="310" height="20" fill="#16a34a"/>
+<rect x="640" y="75" width="310" height="150" rx="14" fill="none" stroke="#16a34a" stroke-width="2.5"/>
+<text x="795.0" y="102" text-anchor="middle" font-size="17" font-weight="700" fill="#ffffff">Remote server</text>
+<rect x="482" y="92" width="16" height="268" rx="3" fill="url(#brick)"/>
+<text x="490" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c" stroke="#ffffff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">Firewall</text>
+<rect x="195" y="138" width="600" height="34" rx="17" fill="url(#tun)" stroke="#b45309" stroke-width="1.5"/>
+<line x1="205" y1="155" x2="785" y2="155" stroke="#78350f" stroke-width="1.5" stroke-dasharray="6 6" opacity="0.6"/>
+<text x="495.0" y="196" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309" stroke="#ffffff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">SSH tunnel  (port 22, encrypted)</text>
+<rect x="95" y="140" width="200" height="30" rx="15.0" fill="#2563eb"/>
+<text x="195.0" y="160.0" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff" font-family="SFMono-Regular, Menlo, Consolas, monospace">ssh  -D :1080</text>
+<rect x="60" y="230" width="270" height="62" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<text x="195.0" y="258.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Browser / curl</text>
+<text x="195.0" y="277.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#2563eb" font-family="SFMono-Regular, Menlo, Consolas, monospace">SOCKS5 proxy localhost:1080</text>
+<path d="M195,228 L195,174" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#m-blue)"/>
+<rect x="705" y="140" width="180" height="30" rx="15.0" fill="#16a34a"/>
+<text x="795.0" y="160.0" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff" font-family="SFMono-Regular, Menlo, Consolas, monospace">sshd :22</text>
+<rect x="625" y="300" width="105" height="58" rx="10" fill="#ffffff" stroke="#ea580c" stroke-width="2"/>
+<text x="677.5" y="326.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">intranet</text>
+<text x="677.5" y="345.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#ea580c" font-family="SFMono-Regular, Menlo, Consolas, monospace">:8000</text>
+<path d="M795,172 L677,296" fill="none" stroke="#ea580c" stroke-width="2.5" marker-end="url(#m-orange)"/>
+<rect x="745" y="300" width="105" height="58" rx="10" fill="#ffffff" stroke="#ea580c" stroke-width="2"/>
+<text x="797.5" y="326.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">db</text>
+<text x="797.5" y="345.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#ea580c" font-family="SFMono-Regular, Menlo, Consolas, monospace">:5432</text>
+<path d="M795,172 L797,296" fill="none" stroke="#ea580c" stroke-width="2.5" marker-end="url(#m-orange)"/>
+<rect x="865" y="300" width="105" height="58" rx="10" fill="#ffffff" stroke="#ea580c" stroke-width="2"/>
+<text x="917.5" y="326.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">wiki</text>
+<text x="917.5" y="345.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#ea580c" font-family="SFMono-Regular, Menlo, Consolas, monospace">:443</text>
+<path d="M795,172 L917,296" fill="none" stroke="#ea580c" stroke-width="2.5" marker-end="url(#m-orange)"/>
+<path d="M362,340 L602,340" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#m-red)"/>
+<circle cx="490" cy="340" r="14" fill="#dc2626" stroke="#fff" stroke-width="2.5"/><path d="M484.5,334.5 L495.5,345.5 M495.5,334.5 L484.5,345.5" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+<text x="490" y="375" text-anchor="middle" font-size="13" font-weight="700" fill="#dc2626" stroke="#ffffff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">direct access is blocked</text>
+<rect x="30" y="465" width="940" height="74" rx="10" fill="#0f172a"/>
+<text x="50" y="497" font-size="15" font-family="SFMono-Regular, Menlo, Consolas, monospace" xml:space="preserve"><tspan fill="#22c55e">$ </tspan><tspan fill="#e2e8f0">ssh -N -D 1080 user@remote-server</tspan></text>
+<text x="50" y="523" font-size="15" font-family="SFMono-Regular, Menlo, Consolas, monospace" xml:space="preserve"><tspan fill="#22c55e">$ </tspan><tspan fill="#e2e8f0">curl --socks5-hostname localhost:1080 http://intranet:8000</tspan></text>
+<text x="500" y="580" text-anchor="middle" font-size="13.5" font-weight="400" fill="#475569">One tunnel, any destination: each connection through the SOCKS proxy leaves from the remote server.</text>
+</svg>

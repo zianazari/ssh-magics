@@ -1,0 +1,18 @@
+# sshd config for the lab "remote server".
+# Edit this file, then run: docker compose restart remote-server
+
+Port 22
+PermitRootLogin no
+PasswordAuthentication yes
+KbdInteractiveAuthentication no
+
+# Needed for all kinds of port forwarding
+AllowTcpForwarding yes
+
+# Remote forwarding: who may bind on non-loopback interfaces.
+#   no                -> -R always binds to 127.0.0.1 on the server
+#   yes               -> -R always binds to all interfaces
+#   clientspecified   -> the client picks, e.g. -R 0.0.0.0:8080:...
+GatewayPorts clientspecified
+
+Subsystem sftp internal-sftp

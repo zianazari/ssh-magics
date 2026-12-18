@@ -1,0 +1,65 @@
+name: ssh-magics
+
+services:
+  # The "remote server": only SSH is exposed to your machine (localhost:2222).
+  remote-server:
+    build: ./remote-server
+    hostname: remote-server
+    volumes:
+      - ./remote-server/sshd_config:/etc/ssh/sshd_config:ro
+    ports:
+      - "127.0.0.1:2222:22"
+    networks:
+      - lab
+
+  # PostgreSQL shares the remote server's network namespace and listens on
+  # localhost only, so it is reachable ONLY from inside remote-server.
+  postgres:
+    image: postgres:17-alpine
+    network_mode: "service:remote-server"
+    depends_on:
+      - remote-server
+    command: ["postgres", "-c", "listen_addresses=localhost"]
+    environment:
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: demo
+      POSTGRES_DB: demo
+    volumes:
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "demo"]
+      interval: 5s
+      retries: 10
+
+  # "My local dev service" on localhost:3000 (used for remote forwarding).
+  web:
+    build: ./web
+    environment:
+      SERVICE_NAME: dev-app
+      MESSAGE: Hello from my local dev service!
+    ports:
+      - "127.0.0.1:3000:3000"
+
+  # An internal-only service in the remote network, with no published ports
+  # (used for dynamic forwarding).
+  intranet:
+    build: ./web
+    hostname: intranet
+    environment:
+      PORT: "8000"
+      SERVICE_NAME: intranet
+      MESSAGE: You reached a private service through the SOCKS proxy!
+    networks:
+      - lab
+
+  # A teammate's machine, which can reach remote-server over the network.
+  teammate:
+    build: ./teammate
+    hostname: teammate
+    environment:
+      SSHPASS: password
+    networks:
+      - lab
+
+networks:
+  lab:

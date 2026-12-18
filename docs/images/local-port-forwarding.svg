@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="480" viewBox="0 0 1000 480" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif">
+<defs><marker id="m-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker><marker id="m-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="m-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9333ea"/></marker><marker id="m-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="m-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker><marker id="m-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="m-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0d9488"/></marker>
+<linearGradient id="tun" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#fde68a"/><stop offset="0.5" stop-color="#f59e0b"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+<linearGradient id="tunv" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#fde68a"/><stop offset="0.5" stop-color="#f59e0b"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+<pattern id="brick" width="14" height="12" patternUnits="userSpaceOnUse">
+<rect width="14" height="12" fill="#b91c1c"/><path d="M0,6 H14 M7,0 V6 M0,6 V12" stroke="#fecaca" stroke-width="1.2"/></pattern>
+<filter id="sh" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.15"/></filter>
+</defs>
+<rect width="1000" height="480" rx="16" fill="#ffffff"/>
+<text x="500.0" y="42" text-anchor="middle" font-size="24" font-weight="700" fill="#0f172a">Local Port Forwarding  (ssh -L)</text>
+<rect x="30" y="70" width="330" height="250" rx="14" fill="#eff6ff" filter="url(#sh)"/>
+<rect x="30" y="70" width="330" height="40" rx="14" fill="#2563eb"/><rect x="30" y="90" width="330" height="20" fill="#2563eb"/>
+<rect x="30" y="70" width="330" height="250" rx="14" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+<text x="195.0" y="97" text-anchor="middle" font-size="17" font-weight="700" fill="#ffffff">Your machine</text>
+<rect x="640" y="70" width="330" height="250" rx="14" fill="#f0fdf4" filter="url(#sh)"/>
+<rect x="640" y="70" width="330" height="40" rx="14" fill="#16a34a"/><rect x="640" y="90" width="330" height="20" fill="#16a34a"/>
+<rect x="640" y="70" width="330" height="250" rx="14" fill="none" stroke="#16a34a" stroke-width="2.5"/>
+<text x="805.0" y="97" text-anchor="middle" font-size="17" font-weight="700" fill="#ffffff">Remote server</text>
+<rect x="492" y="92" width="16" height="218" rx="3" fill="url(#brick)"/>
+<text x="500" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c" stroke="#ffffff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">Firewall</text>
+<path d="M362,125 L636,125" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#m-red)"/>
+<circle cx="500" cy="125" r="14" fill="#dc2626" stroke="#fff" stroke-width="2.5"/><path d="M494.5,119.5 L505.5,130.5 M505.5,119.5 L494.5,130.5" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+<text x="500" y="160" text-anchor="middle" font-size="13" font-weight="700" fill="#dc2626" stroke="#ffffff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">direct :5432 is blocked</text>
+<rect x="195" y="238" width="610" height="34" rx="17" fill="url(#tun)" stroke="#b45309" stroke-width="1.5"/>
+<line x1="205" y1="255" x2="795" y2="255" stroke="#78350f" stroke-width="1.5" stroke-dasharray="6 6" opacity="0.6"/>
+<text x="500.0" y="296" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309" stroke="#ffffff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">SSH tunnel  (port 22, encrypted)</text>
+<rect x="60" y="120" width="270" height="62" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<text x="195.0" y="148.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">DBeaver / psql</text>
+<text x="195.0" y="167.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#2563eb" font-family="SFMono-Regular, Menlo, Consolas, monospace">connects to localhost:5432</text>
+<path d="M195,184 L195,236" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#m-blue)"/>
+<rect x="95" y="240" width="200" height="30" rx="15.0" fill="#2563eb"/>
+<text x="195.0" y="260.0" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff" font-family="SFMono-Regular, Menlo, Consolas, monospace">ssh  -L :5432</text>
+<rect x="670" y="120" width="270" height="62" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+<text x="805.0" y="148.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">PostgreSQL</text>
+<text x="805.0" y="167.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#16a34a" font-family="SFMono-Regular, Menlo, Consolas, monospace">listens on localhost:5432</text>
+<rect x="705" y="240" width="200" height="30" rx="15.0" fill="#16a34a"/>
+<text x="805.0" y="260.0" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff" font-family="SFMono-Regular, Menlo, Consolas, monospace">sshd :22</text>
+<path d="M805,238 L805,186" fill="none" stroke="#16a34a" stroke-width="2.5" marker-end="url(#m-green)"/>
+<text x="812" y="218" text-anchor="start" font-size="12.5" font-weight="400" fill="#16a34a" font-family="SFMono-Regular, Menlo, Consolas, monospace">→ localhost:5432</text>
+<rect x="30" y="350" width="940" height="48" rx="10" fill="#0f172a"/>
+<text x="50" y="382" font-size="15" font-family="SFMono-Regular, Menlo, Consolas, monospace" xml:space="preserve"><tspan fill="#22c55e">$ </tspan><tspan fill="#e2e8f0">ssh -L 5432:localhost:5432 user@remote-server</tspan></text>
+<text x="500" y="445" text-anchor="middle" font-size="13.5" font-weight="400" fill="#475569">Your tool talks to localhost:5432  →  the traffic rides the SSH tunnel  →  sshd delivers it to localhost:5432 on the server</text>
+</svg>

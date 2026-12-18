@@ -1,0 +1,8 @@
+# Use from the repo root:  ssh -F ssh_config remote-server
+Host remote-server
+    HostName localhost
+    Port 2222
+    User user
+    StrictHostKeyChecking no
+    UserKnownHostsFile /dev/null
+    LogLevel ERROR

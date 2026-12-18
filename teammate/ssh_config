@@ -1,0 +1,5 @@
+Host remote-server
+    User user
+    StrictHostKeyChecking no
+    UserKnownHostsFile /dev/null
+    LogLevel ERROR
