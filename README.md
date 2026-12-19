@@ -115,6 +115,61 @@ The included [`ssh_config`](ssh_config) file maps the name `remote-server` to `l
 > [!NOTE]
 > Every `ssh` command in this lab asks for a password. The SSH password is **`password`** (user `user`).
 
+### SSH flags used in this lab: `-F`, `-N` and `-f`
+
+| Flag | Meaning | Why we use it |
+|------|---------|---------------|
+| `-F ssh_config` | Read settings from this config file instead of `~/.ssh/config` | Lets the lab use the short name `remote-server` |
+| `-N` | Do not run a remote command or open a shell | We only want the tunnel, not a login |
+| `-f` | Go to the background after you enter the password | Gives the terminal back while the tunnel keeps running |
+
+#### `-F`: use a specific config file
+
+The lab server is really at `localhost:2222` with user `user`. Without a config file, every command would need all of that:
+
+```bash
+ssh -p 2222 -N -L 15432:localhost:5432 user@localhost
+```
+
+The repo's [`ssh_config`](ssh_config) holds those details under the name `remote-server`:
+
+```
+Host remote-server
+    HostName localhost
+    Port 2222
+    User user
+```
+
+`-F ssh_config` tells `ssh` to read that file. The lab commands then look the same as the real-world examples at the top of this README. The file also turns off host key checking, because the lab server gets a new host key each time the image is rebuilt.
+
+`-F` replaces `~/.ssh/config` instead of adding to it, so your personal SSH settings do not affect the lab. For your real servers you don't need `-F`: put a `Host` block in `~/.ssh/config` and `ssh` reads it automatically.
+
+#### `-N`: tunnel only, no shell
+
+By default, `ssh` logs you in and opens a shell on the server. For port forwarding we don't need a shell; we only need the connection to stay open so it can carry the tunnel. With `-N`, `ssh` runs no remote command at all.
+
+So after you type the password, the command prints nothing and seems stuck. That is expected: the tunnel works for as long as the command runs, and `Ctrl+C` closes it. It also means you can't type a command on the server by mistake in the window that holds the tunnel.
+
+#### `-f`: run the tunnel in the background
+
+With only `-N`, the tunnel keeps a terminal busy. Add `-f` and `ssh` asks for the password first, then moves to the background and gives you the prompt back:
+
+```bash
+ssh -F ssh_config -f -N -L 15432:localhost:5432 remote-server
+psql -h localhost -p 15432 -U demo   # same terminal
+```
+
+`-f` asks for the password *before* it goes to the background. Putting the command in the background with `&` instead doesn't work well, because it can't ask for the password from there.
+
+There is no `Ctrl+C` for a background tunnel. Stop it by matching its command line:
+
+```bash
+pkill -f "15432:localhost:5432"
+```
+
+> [!TIP]
+> Add `-o ExitOnForwardFailure=yes` when you use `-f`. If the port can't be opened (for example, it is already in use), `ssh` then exits with an error. Without it, `ssh` may stay in the background with no working tunnel.
+
 ### 1. Local port forwarding: reach the remote PostgreSQL
 
 The database is not reachable from outside:
@@ -130,7 +185,7 @@ ssh -F ssh_config -N -L 15432:localhost:5432 remote-server
 # user@localhost's password:   <- type: password
 ```
 
-After you enter the password, the command prints nothing and keeps running (`-N` means no remote shell). That is expected: the tunnel stays open until you press `Ctrl+C`.
+After you enter the password, the command prints nothing and keeps running (`-N` means no remote shell). That is expected: the tunnel stays open until you press `Ctrl+C`. Add `-f` to run it in the background instead (see above).
 
 In another terminal, or in DBeaver, connect to `localhost:15432` (user `demo`, password `demo`, database `demo`):
 
