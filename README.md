@@ -110,7 +110,10 @@ docker compose up -d --build
 docker compose ps
 ```
 
-The included [`ssh_config`](ssh_config) file maps the name `remote-server` to `localhost:2222`, so the lab commands look like the examples above. Use it with `-F ssh_config` from the repo root. Each command asks for the password (`password`).
+The included [`ssh_config`](ssh_config) file maps the name `remote-server` to `localhost:2222`, so the lab commands look like the examples above. Use it with `-F ssh_config` from the repo root.
+
+> [!NOTE]
+> Every `ssh` command in this lab asks for a password. The SSH password is **`password`** (user `user`).
 
 ### 1. Local port forwarding: reach the remote PostgreSQL
 
@@ -124,7 +127,10 @@ Open a tunnel (port `15432` is used here in case you already run PostgreSQL loca
 
 ```bash
 ssh -F ssh_config -N -L 15432:localhost:5432 remote-server
+# user@localhost's password:   <- type: password
 ```
+
+After you enter the password, the command prints nothing and keeps running (`-N` means no remote shell). That is expected: the tunnel stays open until you press `Ctrl+C`.
 
 In another terminal, or in DBeaver, connect to `localhost:15432` (user `demo`, password `demo`, database `demo`):
 
