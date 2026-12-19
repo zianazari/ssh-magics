@@ -7,8 +7,9 @@ services:
       context: .
       target: ca
     environment:
-      USER_CERT_MAX_TTL: 10m        # user certificates live at most 10 minutes
-      HOST_CERT_TTL: 720h           # host certificates live 30 days
+      # Lifetimes come from .env (or your shell); see .env in this folder.
+      USER_CERT_MAX_TTL: ${USER_CERT_MAX_TTL:-10m}
+      HOST_CERT_TTL: ${HOST_CERT_TTL:-720h}
       ADMIN_TOKEN: admin-secret     # lab only: for list / revoke
       HOST_ENROLL_TOKEN: host-secret # lab only: lets servers get host certificates
     volumes:

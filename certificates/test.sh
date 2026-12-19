@@ -44,12 +44,16 @@ expect_fail "plain key (no certificate) is refused" "$SSH -i /root/.ssh/alice al
 echo "== Getting certificates from the CA"
 expect_fail "wrong password is refused by the CA" \
   "SSH_CA_PASSWORD=wrong ssh-cert login -u alice -key /root/.ssh/alice"
-expect_fail "TTL longer than 10 minutes is refused by the CA" \
-  "SSH_CA_PASSWORD=alice-pass ssh-cert login -u alice -ttl 20m -key /root/.ssh/alice"
-expect_ok   "alice gets a 10-minute certificate" \
+expect_fail "TTL longer than the limit is refused by the CA" \
+  "SSH_CA_PASSWORD=alice-pass ssh-cert login -u alice -ttl 1000h -key /root/.ssh/alice"
+expect_ok   "alice gets a certificate (default: the global limit, USER_CERT_MAX_TTL)" \
   "SSH_CA_PASSWORD=alice-pass ssh-cert login -u alice -key /root/.ssh/alice"
-expect_ok   "bob gets a certificate" \
-  "SSH_CA_PASSWORD=bob-pass ssh-cert login -u bob -key /root/.ssh/bob"
+expect_fail "bob cannot get more than his own limit (max_ttl 5m in users.json)" \
+  "SSH_CA_PASSWORD=bob-pass ssh-cert login -u bob -ttl 6m -key /root/.ssh/bob"
+expect_ok   "bob gets a certificate valid for exactly 5 minutes" \
+  "SSH_CA_PASSWORD=bob-pass ssh-cert login -u bob -key /root/.ssh/bob \
+   && ssh-keygen -Lf /root/.ssh/bob-cert.pub | awk '/Valid:/ {print \$3, \$5}' | { read a b; \
+      [ \$(( \$(date -d \"\${b/T/ }\" +%s) - \$(date -d \"\${a/T/ }\" +%s) )) -eq 300 ]; }"
 
 echo "== Principals"
 expect_ok   "alice logs in as alice"                      "$SSH -i /root/.ssh/alice alice@cert-server whoami"

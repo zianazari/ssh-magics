@@ -101,6 +101,7 @@ func login(args []string) error {
 		Serial      uint64    `json:"serial"`
 		KeyID       string    `json:"key_id"`
 		Principals  []string  `json:"principals"`
+		ValidAfter  time.Time `json:"valid_after"`
 		ValidBefore time.Time `json:"valid_before"`
 	}
 	err = call("POST", "/sign/user", "", map[string]string{
@@ -121,8 +122,8 @@ func login(args []string) error {
 	fmt.Printf("  serial:      %d\n", resp.Serial)
 	fmt.Printf("  key id:      %s\n", resp.KeyID)
 	fmt.Printf("  principals:  %s\n", strings.Join(resp.Principals, ", "))
-	fmt.Printf("  valid until: %s (%s from now)\n",
-		resp.ValidBefore.Local().Format("15:04:05"), time.Until(resp.ValidBefore).Round(time.Second))
+	fmt.Printf("  valid until: %s (valid for %s)\n",
+		resp.ValidBefore.Local().Format("15:04:05"), resp.ValidBefore.Sub(resp.ValidAfter))
 	return nil
 }
 

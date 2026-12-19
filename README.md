@@ -362,14 +362,14 @@ With short-lived certificates, revocation is a safety net for the few minutes a 
 
 ### Try it
 
-The [`certificates/`](certificates/) folder has a working setup: a CA written in Go, a server that accepts only its certificates, and a client CLI. It also includes 21 automated tests covering expiry, principals, revocation and host certificates:
+The [`certificates/`](certificates/) folder has a working setup: a CA written in Go, a server that accepts only its certificates, and a client CLI. It also includes 22 automated tests covering expiry, principals, revocation and host certificates. The 10-minute limit is configurable, globally and per user:
 
 ```bash
 cd certificates
 docker compose up -d --build
 docker compose exec client sh
 ssh-cert trust                  # trust the host CA
-ssh-cert login -u alice         # password: alice-pass  -> 10-minute certificate
+ssh-cert login -u alice         # password: alice-pass  -> 10-minute certificate (USER_CERT_MAX_TTL in .env)
 ssh alice@cert-server
 ```
 

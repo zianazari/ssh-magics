@@ -38,6 +38,10 @@ import (
 type user struct {
 	Password   string   `json:"password"`
 	Principals []string `json:"principals"`
+	// MaxTTL optionally overrides USER_CERT_MAX_TTL for this user, e.g. "5m".
+	MaxTTL string `json:"max_ttl,omitempty"`
+
+	maxTTL time.Duration // MaxTTL parsed, or the global limit
 }
 
 type issuedCert struct {
@@ -75,11 +79,11 @@ func main() {
 	dataDir := env("DATA_DIR", "/data")
 	usersFile := env("USERS_FILE", "/etc/ssh-ca/users.json")
 
-	maxTTL, err := time.ParseDuration(env("USER_CERT_MAX_TTL", "10m"))
+	maxTTL, err := parseTTL(env("USER_CERT_MAX_TTL", "10m"))
 	if err != nil {
 		log.Fatalf("USER_CERT_MAX_TTL: %v", err)
 	}
-	hostTTL, err := time.ParseDuration(env("HOST_CERT_TTL", "720h"))
+	hostTTL, err := parseTTL(env("HOST_CERT_TTL", "720h"))
 	if err != nil {
 		log.Fatalf("HOST_CERT_TTL: %v", err)
 	}
@@ -170,15 +174,17 @@ func (s *server) signUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 3. For how long? The CA decides, not the user.
-	ttl := s.maxUserTTL
+	// 3. For how long? The CA decides, not the user: a user may ask for a
+	//    shorter certificate, never a longer one.
+	ttl := u.maxTTL
 	if req.TTL != "" {
-		if ttl, err = time.ParseDuration(req.TTL); err != nil || ttl <= 0 {
+		if ttl, err = parseTTL(req.TTL); err != nil {
 			httpError(w, http.StatusBadRequest, "invalid ttl")
 			return
 		}
-		if ttl > s.maxUserTTL {
-			httpError(w, http.StatusBadRequest, fmt.Sprintf("ttl %s is longer than the allowed maximum %s", ttl, s.maxUserTTL))
+		if ttl > u.maxTTL {
+			httpError(w, http.StatusBadRequest, fmt.Sprintf(
+				"ttl %s is longer than the allowed maximum %s for %s", ttl, u.maxTTL, req.Username))
 			return
 		}
 	}
@@ -388,8 +394,15 @@ func (s *server) loadUsers(path string) error {
 		return fmt.Errorf("%s: %w", path, err)
 	}
 	names := make([]string, 0, len(s.users))
-	for n := range s.users {
-		names = append(names, n)
+	for n, u := range s.users {
+		u.maxTTL = s.maxUserTTL
+		if u.MaxTTL != "" {
+			if u.maxTTL, err = parseTTL(u.MaxTTL); err != nil {
+				return fmt.Errorf("%s: user %q: max_ttl: %w", path, n, err)
+			}
+		}
+		s.users[n] = u
+		names = append(names, fmt.Sprintf("%s (max %s)", n, u.maxTTL))
 	}
 	sort.Strings(names)
 	log.Printf("loaded users: %s", strings.Join(names, ", "))
@@ -433,6 +446,19 @@ func parsePlainPublicKey(text string) (ssh.PublicKey, error) {
 		return nil, errors.New("public_key must be a plain key, not a certificate")
 	}
 	return pub, nil
+}
+
+// parseTTL parses a Go duration such as "90s", "10m" or "8h" and rejects
+// zero and negative values.
+func parseTTL(v string) (time.Duration, error) {
+	d, err := time.ParseDuration(v)
+	if err != nil {
+		return 0, err
+	}
+	if d <= 0 {
+		return 0, fmt.Errorf("%q must be positive", v)
+	}
+	return d, nil
 }
 
 func bearer(r *http.Request, token string) bool {

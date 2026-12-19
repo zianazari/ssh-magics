@@ -1,6 +1,6 @@
 # SSH Certificates lab
 
-A working SSH Certificate Authority, written in Go, with a server that accepts **only** certificates from it. User certificates live for **10 minutes**: after that, no new session can start. Revocation works through a KRL.
+A working SSH Certificate Authority, written in Go, with a server that accepts **only** certificates from it. User certificates live for **10 minutes** by default ([configurable](#configure-the-certificate-lifetime)): after that, no new session can start. Revocation works through a KRL.
 
 To learn how SSH certificates work first, read the [SSH Certificates section](../README.md#ssh-certificates-short-lived-access) of the main README.
 
@@ -16,10 +16,10 @@ To learn how SSH certificates work first, read the [SSH Certificates section](..
 
 Lab accounts (set in [`ca/users.json`](ca/users.json) and [`server/Dockerfile`](server/Dockerfile)):
 
-| CA user | CA password  | Principals in the certificate | Can log in to the server as |
-|---------|--------------|-------------------------------|-----------------------------|
-| `alice` | `alice-pass` | `alice`, `ops`                | `alice`, `deploy`           |
-| `bob`   | `bob-pass`   | `bob`                         | `bob`                       |
+| CA user | CA password  | Principals in the certificate | Can log in to the server as | Certificate lifetime |
+|---------|--------------|-------------------------------|-----------------------------|----------------------|
+| `alice` | `alice-pass` | `alice`, `ops`                | `alice`, `deploy`           | global limit (10m)   |
+| `bob`   | `bob-pass`   | `bob`                         | `bob`                       | 5m (own `max_ttl`)   |
 
 The server account `deploy` accepts anyone whose certificate has the principal `ops` (see `/etc/ssh/principals/deploy`).
 
@@ -78,7 +78,7 @@ ssh-cert login -u alice
 #   serial:      2
 #   key id:      alice@ssh-ca#2
 #   principals:  alice, ops
-#   valid until: 13:39:29 (10m0s from now)
+#   valid until: 13:39:29 (valid for 10m0s)
 ```
 
 Only the **public** key went to the CA. Look inside the certificate:
@@ -106,8 +106,10 @@ The CA, not the user, sets the lifetime. Asking for longer is refused:
 
 ```bash
 ssh-cert login -u alice -ttl 20m
-# ssh-cert: CA refused: ttl 20m0s is longer than the allowed maximum 10m0s
+# ssh-cert: CA refused: ttl 20m0s is longer than the allowed maximum 10m0s for alice
 ```
+
+To change the limit, see [Configure the certificate lifetime](#configure-the-certificate-lifetime).
 
 ### 4. Log in
 
@@ -170,6 +172,46 @@ ssh-keygen -s fake_ca -I mallory -n alice -V +10m mallory.pub
 ssh -i mallory alice@cert-server     # Permission denied
 ```
 
+## Configure the certificate lifetime
+
+The limit is set in two places.
+
+**Global limit**: `USER_CERT_MAX_TTL` in [`.env`](.env) (default `10m`). Docker Compose reads this file automatically:
+
+```bash
+# .env
+USER_CERT_MAX_TTL=30m
+```
+```bash
+docker compose up -d     # recreates the CA with the new limit
+```
+
+For a quick one-off test, set it in the shell instead. The shell value wins over `.env`:
+
+```bash
+USER_CERT_MAX_TTL=2m docker compose up -d ssh-ca
+```
+
+**Per-user limit**: `max_ttl` in [`ca/users.json`](ca/users.json) replaces the global limit for that user. It can be shorter or longer:
+
+```json
+"bob": { "password": "bob-pass", "principals": ["bob"], "max_ttl": "5m" }
+```
+```bash
+docker compose restart ssh-ca   # users.json is read at startup
+```
+
+Durations use Go syntax: `90s`, `10m`, `1h30m`, `8h`. The CA logs the limit for each user when it starts, and refuses to start if a value is invalid:
+
+```bash
+docker compose logs ssh-ca | grep "loaded users"
+# loaded users: alice (max 10m0s), bob (max 5m0s)
+```
+
+The limit is a ceiling: when you log in, the certificate gets the full limit unless you ask for less with `-ttl`. A request above the limit is refused, not shortened. New limits apply only to certificates issued after the change, and certificates already issued keep their original expiry.
+
+`HOST_CERT_TTL` in the same `.env` sets the lifetime of host certificates (default `720h`, 30 days).
+
 ## From your own machine (optional)
 
 If you have Go installed, you can use the CLI on your machine against the published ports. Use a separate key file so your own `~/.ssh/id_ed25519` is not touched:
@@ -190,7 +232,7 @@ The host certificate lists both `cert-server` and `localhost`, so host verificat
 ```bash
 ./test.sh
 # ...
-# 21 passed, 0 failed
+# 22 passed, 0 failed
 ```
 
 ## CA API
@@ -199,7 +241,7 @@ The host certificate lists both `cert-server` and `localhost`, so host verificat
 |---------------|------|---------|
 | `GET /ca/user.pub` | none | User CA public key, for `TrustedUserCAKeys` |
 | `GET /ca/host.pub` | none | Host CA public key, for `@cert-authority` in `known_hosts` |
-| `POST /sign/user` | username + password | `{"username", "password", "public_key", "ttl"?}` returns the certificate |
+| `POST /sign/user` | username + password | `{"username", "password", "public_key", "ttl"?}` returns the certificate. `ttl` may be shorter than the user's limit, never longer |
 | `POST /sign/host` | `Bearer` host enrollment token | `{"public_key", "hostnames"}` returns a host certificate |
 | `GET /krl` | none | Current KRL (binary), for `RevokedKeys` |
 | `GET /certs` | `Bearer` admin token | Issued user certificates |
