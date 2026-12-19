@@ -1,0 +1,4 @@
+{
+  "alice": { "password": "alice-pass", "principals": ["alice", "ops"] },
+  "bob":   { "password": "bob-pass",   "principals": ["bob"] }
+}

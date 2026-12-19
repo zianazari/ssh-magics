@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="720" viewBox="0 0 1000 720" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif">
+<defs><marker id="m-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker><marker id="m-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="m-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9333ea"/></marker><marker id="m-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="m-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker><marker id="m-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="m-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0d9488"/></marker>
+<linearGradient id="tun" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#fde68a"/><stop offset="0.5" stop-color="#f59e0b"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+<linearGradient id="tunv" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#fde68a"/><stop offset="0.5" stop-color="#f59e0b"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+<pattern id="brick" width="14" height="12" patternUnits="userSpaceOnUse">
+<rect width="14" height="12" fill="#b91c1c"/><path d="M0,6 H14 M7,0 V6 M0,6 V12" stroke="#fecaca" stroke-width="1.2"/></pattern>
+<filter id="sh" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.15"/></filter>
+</defs>
+<rect width="1000" height="720" rx="16" fill="#ffffff"/>
+<text x="500.0" y="42" text-anchor="middle" font-size="24" font-weight="700" fill="#0f172a">SSH Certificates  —  short-lived access through a CA</text>
+<rect x="350" y="70" width="300" height="200" rx="14" fill="#f0fdfa" filter="url(#sh)"/>
+<rect x="350" y="70" width="300" height="40" rx="14" fill="#0d9488"/><rect x="350" y="90" width="300" height="20" fill="#0d9488"/>
+<rect x="350" y="70" width="300" height="200" rx="14" fill="none" stroke="#0d9488" stroke-width="2.5"/>
+<text x="500.0" y="97" text-anchor="middle" font-size="17" font-weight="700" fill="#ffffff">SSH CA  (Certificate Authority)</text>
+<rect x="375" y="125" width="250" height="52" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="2"/>
+<text x="500.0" y="148.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">user CA key</text>
+<text x="500.0" y="167.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#0d9488" font-family="SFMono-Regular, Menlo, Consolas, monospace">private · signs users</text>
+<rect x="375" y="192" width="250" height="52" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="2"/>
+<text x="500.0" y="215.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">host CA key</text>
+<text x="500.0" y="234.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#0d9488" font-family="SFMono-Regular, Menlo, Consolas, monospace">private · signs servers</text>
+<rect x="30" y="340" width="300" height="230" rx="14" fill="#eff6ff" filter="url(#sh)"/>
+<rect x="30" y="340" width="300" height="40" rx="14" fill="#2563eb"/><rect x="30" y="360" width="300" height="20" fill="#2563eb"/>
+<rect x="30" y="340" width="300" height="230" rx="14" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+<text x="180.0" y="367" text-anchor="middle" font-size="17" font-weight="700" fill="#ffffff">Your machine</text>
+<rect x="55" y="395" width="250" height="52" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<text x="180.0" y="418.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">id_ed25519</text>
+<text x="180.0" y="437.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#2563eb" font-family="SFMono-Regular, Menlo, Consolas, monospace">private key · never leaves</text>
+<rect x="55" y="462" width="250" height="52" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<text x="180.0" y="485.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">id_ed25519-cert.pub</text>
+<text x="180.0" y="504.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#2563eb" font-family="SFMono-Regular, Menlo, Consolas, monospace">certificate · 10 minutes</text>
+<text x="180" y="552" text-anchor="middle" font-size="12.5" font-weight="400" fill="#2563eb" font-family="SFMono-Regular, Menlo, Consolas, monospace">known_hosts: @cert-authority</text>
+<rect x="670" y="340" width="300" height="230" rx="14" fill="#f0fdf4" filter="url(#sh)"/>
+<rect x="670" y="340" width="300" height="40" rx="14" fill="#16a34a"/><rect x="670" y="360" width="300" height="20" fill="#16a34a"/>
+<rect x="670" y="340" width="300" height="230" rx="14" fill="none" stroke="#16a34a" stroke-width="2.5"/>
+<text x="820.0" y="367" text-anchor="middle" font-size="17" font-weight="700" fill="#ffffff">Target server</text>
+<text x="820" y="402" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">sshd checks the certificate:</text>
+<circle cx="700" cy="430" r="10" fill="#16a34a"/><path d="M695.5,430 L699,433.8 L705,426.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="720" y="435" text-anchor="start" font-size="14" font-weight="400" fill="#0f172a">signed by the trusted user CA</text>
+<circle cx="700" cy="462" r="10" fill="#16a34a"/><path d="M695.5,462 L699,465.8 L705,458.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="720" y="467" text-anchor="start" font-size="14" font-weight="400" fill="#0f172a">principal allowed for the account</text>
+<circle cx="700" cy="494" r="10" fill="#16a34a"/><path d="M695.5,494 L699,497.8 L705,490.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="720" y="499" text-anchor="start" font-size="14" font-weight="400" fill="#0f172a">now is inside the valid window</text>
+<circle cx="700" cy="526" r="10" fill="#16a34a"/><path d="M695.5,526 L699,529.8 L705,522.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="720" y="531" text-anchor="start" font-size="14" font-weight="400" fill="#0f172a">serial not in the KRL</text>
+<text x="820" y="556" text-anchor="middle" font-size="12" font-weight="400" fill="#16a34a" font-family="SFMono-Regular, Menlo, Consolas, monospace">no passwords · no authorized_keys</text>
+<path d="M205,338 L370,274" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#m-blue)"/>
+<circle cx="262" cy="300" r="13" fill="#2563eb" stroke="#fff" stroke-width="2.5"/><text x="262" y="305" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">1</text>
+<text x="244" y="305" text-anchor="end" font-size="13.5" font-weight="700" fill="#2563eb" stroke="#ffffff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">public key + login</text>
+<path d="M420,274 L255,338" fill="none" stroke="#0d9488" stroke-width="2.5" marker-end="url(#m-teal)"/>
+<circle cx="345" cy="318" r="13" fill="#0d9488" stroke="#fff" stroke-width="2.5"/><text x="345" y="323" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">2</text>
+<text x="372" y="345" text-anchor="start" font-size="13.5" font-weight="700" fill="#0d9488" stroke="#ffffff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">signed certificate, valid 10 min</text>
+<path d="M332,470 L666,470" fill="none" stroke="#2563eb" stroke-width="3" marker-end="url(#m-blue)"/>
+<circle cx="500" cy="470" r="13" fill="#2563eb" stroke="#fff" stroke-width="2.5"/><text x="500" y="475" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">3</text>
+<text x="500" y="455" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2563eb" stroke="#ffffff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">ssh with the certificate</text>
+<path d="M652,200 L790,336" fill="none" stroke="#0d9488" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#m-teal)"/>
+<circle cx="728" cy="268" r="13" fill="#0d9488" stroke="#fff" stroke-width="2.5"/><text x="728" y="273" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">0</text>
+<text x="748" y="230" text-anchor="start" font-size="13" font-weight="700" fill="#0d9488" stroke="#ffffff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">setup: user CA public key,</text>
+<text x="748" y="248" text-anchor="start" font-size="13" font-weight="700" fill="#0d9488" stroke="#ffffff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">host certificate, KRL</text>
+<rect x="30" y="600" width="940" height="74" rx="10" fill="#0f172a"/>
+<text x="50" y="632" font-size="15" font-family="SFMono-Regular, Menlo, Consolas, monospace" xml:space="preserve"><tspan fill="#94a3b8">CA signs: </tspan><tspan fill="#22c55e">$ </tspan><tspan fill="#e2e8f0">ssh-keygen -s user_ca -I alice -n alice,ops -V +10m id_ed25519.pub</tspan></text>
+<text x="50" y="658" font-size="15" font-family="SFMono-Regular, Menlo, Consolas, monospace" xml:space="preserve"><tspan fill="#94a3b8">you:      </tspan><tspan fill="#22c55e">$ </tspan><tspan fill="#e2e8f0">ssh alice@server        # ssh uses id_ed25519-cert.pub automatically</tspan></text>
+</svg>

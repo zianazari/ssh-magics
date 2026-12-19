@@ -1,3 +1,8 @@
 .DS_Store
 __pycache__/
 *.pyc
+
+# keys created when following the certificates lab on your own machine
+certificates/*_key
+certificates/*_key.pub
+certificates/*_key-cert.pub

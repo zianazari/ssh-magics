@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="470" viewBox="0 0 1000 470" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif">
+<defs><marker id="m-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker><marker id="m-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="m-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9333ea"/></marker><marker id="m-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="m-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker><marker id="m-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="m-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0d9488"/></marker>
+<linearGradient id="tun" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#fde68a"/><stop offset="0.5" stop-color="#f59e0b"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+<linearGradient id="tunv" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#fde68a"/><stop offset="0.5" stop-color="#f59e0b"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+<pattern id="brick" width="14" height="12" patternUnits="userSpaceOnUse">
+<rect width="14" height="12" fill="#b91c1c"/><path d="M0,6 H14 M7,0 V6 M0,6 V12" stroke="#fecaca" stroke-width="1.2"/></pattern>
+<filter id="sh" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.15"/></filter>
+</defs>
+<rect width="1000" height="470" rx="16" fill="#ffffff"/>
+<text x="500.0" y="42" text-anchor="middle" font-size="24" font-weight="700" fill="#0f172a">Certificate lifetime  —  what happens over time</text>
+<line x1="190" y1="400" x2="950" y2="400" stroke="#94a3b8" stroke-width="2"/>
+<line x1="190.0" y1="395" x2="190.0" y2="405" stroke="#94a3b8" stroke-width="2"/>
+<text x="190.0" y="425" text-anchor="middle" font-size="13" font-weight="700" fill="#475569">0 min</text>
+<line x1="240.66666666666666" y1="395" x2="240.66666666666666" y2="405" stroke="#94a3b8" stroke-width="2"/>
+<line x1="291.3333333333333" y1="395" x2="291.3333333333333" y2="405" stroke="#94a3b8" stroke-width="2"/>
+<line x1="342.0" y1="395" x2="342.0" y2="405" stroke="#94a3b8" stroke-width="2"/>
+<line x1="392.66666666666663" y1="395" x2="392.66666666666663" y2="405" stroke="#94a3b8" stroke-width="2"/>
+<line x1="443.33333333333337" y1="395" x2="443.33333333333337" y2="405" stroke="#94a3b8" stroke-width="2"/>
+<text x="443.33333333333337" y="425" text-anchor="middle" font-size="13" font-weight="700" fill="#475569">5 min</text>
+<line x1="494.0" y1="395" x2="494.0" y2="405" stroke="#94a3b8" stroke-width="2"/>
+<line x1="544.6666666666667" y1="395" x2="544.6666666666667" y2="405" stroke="#94a3b8" stroke-width="2"/>
+<line x1="595.3333333333333" y1="395" x2="595.3333333333333" y2="405" stroke="#94a3b8" stroke-width="2"/>
+<line x1="646.0" y1="395" x2="646.0" y2="405" stroke="#94a3b8" stroke-width="2"/>
+<line x1="696.6666666666667" y1="395" x2="696.6666666666667" y2="405" stroke="#94a3b8" stroke-width="2"/>
+<text x="696.6666666666667" y="425" text-anchor="middle" font-size="13" font-weight="700" fill="#475569">10 min</text>
+<line x1="747.3333333333334" y1="395" x2="747.3333333333334" y2="405" stroke="#94a3b8" stroke-width="2"/>
+<line x1="798.0" y1="395" x2="798.0" y2="405" stroke="#94a3b8" stroke-width="2"/>
+<line x1="848.6666666666666" y1="395" x2="848.6666666666666" y2="405" stroke="#94a3b8" stroke-width="2"/>
+<line x1="899.3333333333334" y1="395" x2="899.3333333333334" y2="405" stroke="#94a3b8" stroke-width="2"/>
+<line x1="950.0" y1="395" x2="950.0" y2="405" stroke="#94a3b8" stroke-width="2"/>
+<text x="950.0" y="425" text-anchor="middle" font-size="13" font-weight="700" fill="#475569">15 min</text>
+<text x="170" y="110" text-anchor="end" font-size="15" font-weight="700" fill="#0f172a">Certificate</text>
+<text x="170" y="195" text-anchor="end" font-size="15" font-weight="700" fill="#0f172a">New logins</text>
+<text x="170" y="270" text-anchor="end" font-size="15" font-weight="700" fill="#0f172a">Open session</text>
+<text x="170" y="350" text-anchor="end" font-size="15" font-weight="700" fill="#0f172a">Revoked cert</text>
+<rect x="190.0" y="85" width="506.66666666666674" height="40" rx="8" fill="#16a34a"/>
+<text x="443.33333333333337" y="111" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">valid  (issued with -V +10m)</text>
+<rect x="696.6666666666667" y="85" width="253.33333333333326" height="40" rx="8" fill="#dc2626"/>
+<text x="823.3333333333334" y="111" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">expired</text>
+<line x1="696.6666666666667" y1="70" x2="696.6666666666667" y2="400" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 5"/>
+<circle cx="240.66666666666666" cy="190" r="14" fill="#16a34a" stroke="#fff" stroke-width="2.5"/><path d="M234.66666666666666,190 L239.16666666666666,195 L247.16666666666666,185" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="392.66666666666663" cy="190" r="14" fill="#16a34a" stroke="#fff" stroke-width="2.5"/><path d="M386.66666666666663,190 L391.16666666666663,195 L399.16666666666663,185" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="595.3333333333333" cy="190" r="14" fill="#16a34a" stroke="#fff" stroke-width="2.5"/><path d="M589.3333333333333,190 L593.8333333333333,195 L601.8333333333333,185" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="747.3333333333334" cy="190" r="14" fill="#dc2626" stroke="#fff" stroke-width="2.5"/><path d="M741.8333333333334,184.5 L752.8333333333334,195.5 M752.8333333333334,184.5 L741.8333333333334,195.5" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+<circle cx="874.0" cy="190" r="14" fill="#dc2626" stroke="#fff" stroke-width="2.5"/><path d="M868.5,184.5 L879.5,195.5 M879.5,184.5 L868.5,195.5" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+<text x="418.0" y="222" text-anchor="middle" font-size="13" font-weight="700" fill="#16a34a">accepted</text>
+<text x="810.6666666666666" y="222" text-anchor="middle" font-size="13" font-weight="700" fill="#dc2626">refused: certificate expired</text>
+<rect x="595.3333333333333" y="250" width="329.33333333333337" height="30" rx="15" fill="#2563eb"/>
+<text x="760.0" y="270" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">opened at 8 min, keeps running</text>
+<text x="580.1333333333333" y="270" text-anchor="end" font-size="13" font-weight="400" fill="#475569">sshd checks only at login →</text>
+<rect x="190.0" y="330" width="253.33333333333337" height="30" rx="8" fill="#16a34a"/>
+<rect x="443.33333333333337" y="330" width="253.33333333333337" height="30" rx="8" fill="#9a3412"/>
+<text x="316.6666666666667" y="350" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">valid</text>
+<text x="570.0" y="350" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">revoked: refused before it expires</text>
+<text x="500.0" y="455" text-anchor="middle" font-size="13.5" font-weight="400" fill="#475569">After 10 minutes no NEW session can start. Revocation (KRL) blocks a certificate early.</text>
+</svg>

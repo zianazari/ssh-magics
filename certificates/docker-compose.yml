@@ -1,0 +1,47 @@
+name: ssh-certificates
+
+services:
+  # The Certificate Authority. Its private keys live only in the ca-data volume.
+  ssh-ca:
+    build:
+      context: .
+      target: ca
+    environment:
+      USER_CERT_MAX_TTL: 10m        # user certificates live at most 10 minutes
+      HOST_CERT_TTL: 720h           # host certificates live 30 days
+      ADMIN_TOKEN: admin-secret     # lab only: for list / revoke
+      HOST_ENROLL_TOKEN: host-secret # lab only: lets servers get host certificates
+    volumes:
+      - ca-data:/data
+      - ./ca/users.json:/etc/ssh-ca/users.json:ro
+    ports:
+      - "127.0.0.1:9000:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/health"]
+      interval: 3s
+      retries: 20
+
+  # The target server: accepts only certificates from the CA.
+  cert-server:
+    build: ./server
+    hostname: cert-server
+    environment:
+      SSH_CA_URL: http://ssh-ca:8080
+      HOST_ENROLL_TOKEN: host-secret
+    depends_on:
+      ssh-ca:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:2223:22"
+
+  # Your machine: ssh client + the ssh-cert CLI.
+  client:
+    build:
+      context: .
+      target: client
+    hostname: laptop
+    environment:
+      SSH_CA_URL: http://ssh-ca:8080
+
+volumes:
+  ca-data:

@@ -2,6 +2,9 @@
 
 Cool things you can do with SSH, plus a small Docker lab to try each one yourself.
 
+- [SSH Tunneling (Port Forwarding)](#ssh-tunneling-ssh-port-forwarding): local, remote and dynamic, with a [Docker lab](#hands-on-lab-docker-compose)
+- [SSH Certificates](#ssh-certificates-short-lived-access): short-lived access through a CA, with a [Go lab](certificates/)
+
 ## SSH Tunneling (SSH Port Forwarding)
 
 There are three types:
@@ -253,3 +256,121 @@ docker compose down
 
 - `postgres` uses `network_mode: service:remote-server` and `listen_addresses=localhost`, so it shares the remote server's network stack and listens only on its loopback. That is the "only reachable locally on the server" setup.
 - The SSH host key changes each time the image is rebuilt. That is why the lab `ssh_config` turns off host key checking. Never do this for real servers.
+
+---
+
+## SSH Certificates (short-lived access)
+
+With normal SSH keys, every server needs your public key in `authorized_keys`, and that access never expires. When someone leaves the team or a laptop is stolen, you have to find and remove the key on every server.
+
+With **SSH certificates**, a **Certificate Authority (CA)** signs your public key for a short time, for example 10 minutes. Servers don't keep a list of users. They trust one thing: the CA's public key.
+
+![SSH certificates](docs/images/ssh-certificates.svg)
+
+| Piece | What it is | Where it lives |
+|-------|------------|----------------|
+| User CA key | Key pair that signs **user** keys | Private key: only on the CA. Public key: on every server |
+| Your key pair | A normal SSH key, e.g. `id_ed25519` | Your machine. Only the public key is sent to the CA |
+| User certificate | Your public key + identity + principals + validity time, signed by the CA | `id_ed25519-cert.pub`, next to your key |
+| Principal | A name in the certificate that a server maps to a Unix account | In the certificate, and in the server's principals file |
+| Host CA key | Key pair that signs **server** keys | Private key: on the CA. Public key: in clients' `known_hosts` |
+| KRL | Key Revocation List: certificates blocked before they expire | On every server |
+
+### 1. The CA signs your public key
+
+You send only your **public** key. The CA checks who you are (in real setups usually through SSO), then signs:
+
+```bash
+ssh-keygen -s user_ca -I alice -n alice,ops -V +10m id_ed25519.pub
+# creates id_ed25519-cert.pub
+```
+
+| Flag | Meaning |
+|------|---------|
+| `-s user_ca` | Sign with the CA's private key |
+| `-I alice` | Key ID: a label that appears in the server's logs for every login |
+| `-n alice,ops` | Principals: who this certificate may log in as |
+| `-V +10m` | Valid from now for 10 minutes |
+| `-z 42` | (optional) Serial number, used for revocation |
+| `-O no-agent-forwarding` | (optional) Remove a permission; `-O source-address=10.0.0.0/8` limits where it works from |
+
+Look inside a certificate with `ssh-keygen -L -f id_ed25519-cert.pub`. When you connect, `ssh` uses `id_ed25519-cert.pub` automatically if it sits next to `id_ed25519`.
+
+### 2. The server trusts the CA
+
+On the server, in `/etc/ssh/sshd_config`:
+
+```
+TrustedUserCAKeys        /etc/ssh/user_ca.pub
+AuthorizedPrincipalsFile /etc/ssh/principals/%u
+```
+
+`/etc/ssh/principals/deploy` contains `ops`, so anyone with a valid certificate that has the principal `ops` can log in as `deploy`. You can turn off `authorized_keys` and passwords completely.
+
+When you connect, `sshd` checks that:
+
+1. the certificate is signed by a trusted CA,
+2. it has a principal allowed for that account,
+3. the current time is inside its validity window,
+4. it is not revoked.
+
+### 3. What "10 minutes" means
+
+![Certificate lifetime](docs/images/ssh-certificates-timeline.svg)
+
+The certificate is checked **only when a session starts**. After 10 minutes, no *new* session can start, but a session that is already open keeps running.
+
+> [!WARNING]
+> SSH connection multiplexing (`ControlMaster`) opens new sessions over an existing connection, and they are not checked again. If you rely on short certificates, keep `ControlPersist` short or turn multiplexing off.
+
+### 4. Host certificates: trust servers without the "unknown host" prompt
+
+The same idea works the other way. The CA signs each **server's** host key, and the server presents that certificate:
+
+```bash
+# on the CA
+ssh-keygen -s host_ca -I web-01 -h -n web-01,web-01.example.com -V +30d ssh_host_ed25519_key.pub
+```
+```
+# server: /etc/ssh/sshd_config
+HostCertificate /etc/ssh/ssh_host_ed25519_key-cert.pub
+```
+```
+# clients: ~/.ssh/known_hosts (one line for all servers)
+@cert-authority *.example.com ssh-ed25519 AAAA...host-ca-public-key...
+```
+
+Clients then trust every server signed by the host CA, with no "The authenticity of host ... can't be established" prompt. A server with a fake identity is rejected.
+
+### 5. Revocation
+
+To block a certificate before it expires, put it in a **KRL** (Key Revocation List) and point the servers to it:
+
+```bash
+echo "serial: 42" > revoke.txt
+ssh-keygen -k -f revoked.krl -s user_ca.pub revoke.txt   # build the KRL
+ssh-keygen -Q -f revoked.krl id_ed25519-cert.pub          # check a certificate
+```
+```
+# server: /etc/ssh/sshd_config
+RevokedKeys /etc/ssh/revoked.krl
+```
+
+`sshd` reads the file on every login, so you don't need to restart it, but you do need to deliver the new file to every server. If the file is missing or unreadable, `sshd` refuses all public key logins.
+
+With short-lived certificates, revocation is a safety net for the few minutes a certificate is still valid. With long-lived certificates, you can't do without it.
+
+### Try it
+
+The [`certificates/`](certificates/) folder has a working setup: a CA written in Go, a server that accepts only its certificates, and a client CLI. It also includes 21 automated tests covering expiry, principals, revocation and host certificates:
+
+```bash
+cd certificates
+docker compose up -d --build
+docker compose exec client sh
+ssh-cert trust                  # trust the host CA
+ssh-cert login -u alice         # password: alice-pass  -> 10-minute certificate
+ssh alice@cert-server
+```
+
+See the [certificates lab README](certificates/README.md) for the full walkthrough.
