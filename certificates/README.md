@@ -1,169 +1,75 @@
 # SSH Certificates lab
 
-A working SSH Certificate Authority, written in Go, with a server that accepts **only** certificates from it. User certificates live for **10 minutes** by default ([configurable](#configure-the-certificate-lifetime)): after that, no new session can start. Revocation works through a KRL.
+Get a **10-minute certificate** from a CA, and use it to log in to a server that has no passwords and no `authorized_keys`.
 
-To learn how SSH certificates work first, read the [SSH Certificates section](../README.md#ssh-certificates-short-lived-access) of the main README.
+New to SSH certificates? Read the [SSH Certificates section](../README.md#ssh-certificates-short-lived-access) of the main README first.
 
 ![SSH certificates](../docs/images/ssh-certificates.svg)
 
 ## What runs
 
-| Service       | Role | From your machine |
-|---------------|------|-------------------|
-| `ssh-ca`      | The CA ([`cmd/ssh-ca`](cmd/ssh-ca)). Holds the user CA and host CA private keys, signs certificates, publishes the KRL | `http://localhost:9000` |
-| `cert-server` | Target SSH server. Trusts the user CA; no passwords, no `authorized_keys` | `ssh -p 2223 ...@localhost` |
-| `client`      | "Your machine": `ssh` plus the [`ssh-cert`](cmd/ssh-cert) CLI | `docker compose exec client sh` |
+- **`ssh-ca`**: the Certificate Authority. It signs certificates.
+- **`cert-server`**: an SSH server that accepts only certificates signed by `ssh-ca`.
+- **`client`**: plays your machine. It has `ssh` and the `ssh-cert` tool.
 
-Lab accounts (set in [`ca/users.json`](ca/users.json) and [`server/Dockerfile`](server/Dockerfile)):
+Users: **`alice`** (password `alice-pass`) and **`bob`** (password `bob-pass`).
 
-| CA user | CA password  | Principals in the certificate | Can log in to the server as | Certificate lifetime |
-|---------|--------------|-------------------------------|-----------------------------|----------------------|
-| `alice` | `alice-pass` | `alice`, `ops`                | `alice`, `deploy`           | global limit (10m)   |
-| `bob`   | `bob-pass`   | `bob`                         | `bob`                       | 5m (own `max_ttl`)   |
-
-The server account `deploy` accepts anyone whose certificate has the principal `ops` (see `/etc/ssh/principals/deploy`).
-
-Admin token for `list` and `revoke`: `admin-secret`. All secrets here are for the lab only.
-
-## Start
+## Quick start
 
 ```bash
 cd certificates
 docker compose up -d --build
-docker compose logs cert-server   # shows the server getting its host certificate
-```
-
-When `cert-server` starts, it enrolls itself with the CA ([`server/entrypoint.sh`](server/entrypoint.sh)):
-
-1. It downloads the **user CA public key** and trusts it (`TrustedUserCAKeys`).
-2. It creates a host key and gets a **host certificate** for it (`HostCertificate`).
-3. It downloads the **KRL** and refreshes it every 5 seconds (`RevokedKeys`).
-
-## Walkthrough
-
-Open a shell on "your machine":
-
-```bash
 docker compose exec client sh
 ```
 
-The commands below run inside that shell.
-
-### 1. Without a certificate you get nothing
+Inside the client:
 
 ```bash
-ssh alice@cert-server
-# The authenticity of host 'cert-server' can't be established ...   -> answer "no"
+ssh-cert trust             # 1. trust servers signed by the CA
+ssh-cert login -u alice    # 2. get a certificate (password: alice-pass)
+ssh alice@cert-server      # 3. log in, with no password
 ```
 
-There are two problems. The client doesn't know the server yet, and the server has no password login and no `authorized_keys`, so there is nothing to log in with.
+That's it. After 10 minutes, step 3 stops working. Run step 2 again to get a new certificate.
 
-### 2. Trust the host CA (host certificates)
+## What just happened
 
-```bash
-ssh-cert trust
-cat ~/.ssh/known_hosts
-# @cert-authority * ssh-ed25519 AAAA...
-```
+1. `ssh-cert trust` added the CA to `~/.ssh/known_hosts`, so you trust the server without the "authenticity of host" prompt.
+2. `ssh-cert login` created a key pair, sent only the **public** key to the CA, and saved the signed certificate as `~/.ssh/id_ed25519-cert.pub`.
+3. `ssh` used that certificate automatically. The server checked that the CA signed it, that it allows the account `alice`, and that it hasn't expired.
 
-That single line trusts **every** server with a host certificate from this CA, so the "authenticity of host" prompt never appears again. A server with a fake identity is rejected, because its host key has no valid certificate.
+To see what's inside the certificate, run `ssh-keygen -Lf ~/.ssh/id_ed25519-cert.pub`.
 
-### 3. Get a certificate (valid 10 minutes)
+## More to try
 
-```bash
-ssh-cert login -u alice
-# CA password for alice:   <- type: alice-pass
-# Created a new key pair: /root/.ssh/id_ed25519 (the private key never leaves this machine)
-# Certificate saved to /root/.ssh/id_ed25519-cert.pub
-#   serial:      2
-#   key id:      alice@ssh-ca#2
-#   principals:  alice, ops
-#   valid until: 13:39:29 (valid for 10m0s)
-```
+All of these run inside the client.
 
-Only the **public** key went to the CA. Look inside the certificate:
-
-```bash
-ssh-keygen -Lf ~/.ssh/id_ed25519-cert.pub
-```
-
-```
-Type: ssh-ed25519-cert-v01@openssh.com user certificate
-Signing CA: ED25519 SHA256:2vJ/38Y7... (using ssh-ed25519)
-Key ID: "alice@ssh-ca#2"
-Serial: 2
-Valid: from 2026-12-19T13:29:29 to 2026-12-19T13:39:29
-Principals:
-        alice
-        ops
-Critical Options: (none)
-Extensions:
-        permit-port-forwarding
-        permit-pty
-```
-
-The CA, not the user, sets the lifetime. Asking for longer is refused:
-
-```bash
-ssh-cert login -u alice -ttl 20m
-# ssh-cert: CA refused: ttl 20m0s is longer than the allowed maximum 10m0s for alice
-```
-
-To change the limit, see [Configure the certificate lifetime](#configure-the-certificate-lifetime).
-
-### 4. Log in
-
-`ssh` finds `id_ed25519-cert.pub` next to `id_ed25519` and uses it automatically:
-
-```bash
-ssh alice@cert-server whoami    # alice
-ssh deploy@cert-server whoami   # deploy  (allowed by principal "ops")
-ssh bob@cert-server             # Permission denied: no principal "bob"
-```
-
-On the server, every login is logged with the certificate's Key ID and serial:
-
-```bash
-docker compose logs cert-server | grep Accepted
-# Accepted publickey for deploy ... ED25519-CERT ... ID alice@ssh-ca#2 (serial 2) CA ED25519 ...
-```
-
-### 5. Wait for it to expire
-
-To skip the 10-minute wait, ask for a 1-minute certificate:
+**Watch it expire.** Ask for a 1-minute certificate:
 
 ```bash
 ssh-cert login -u alice -ttl 1m
-ssh alice@cert-server            # works
 sleep 65
-ssh alice@cert-server            # Permission denied
+ssh alice@cert-server       # Permission denied
 ```
 
-The server log shows `Certificate invalid: expired`. A session you opened *before* the expiry keeps running: the certificate is checked only when a session starts.
+A session you opened before the expiry keeps running: the certificate is checked only when a session starts.
 
-### 6. Revoke a certificate before it expires
+**Log in as another account.** Alice's certificate also has the name `ops`, which the server accepts for the account `deploy`. Bob's certificate doesn't:
 
-As the admin (from your machine, or from the client container):
+```bash
+ssh deploy@cert-server      # works with alice's certificate
+```
+
+**Revoke a certificate before it expires:**
 
 ```bash
 export SSH_CA_ADMIN_TOKEN=admin-secret
-ssh-cert list
-# SERIAL  KEY ID           PRINCIPALS  VALID UNTIL  STATUS
-# 2       alice@ssh-ca#2   alice,ops   13:39:29     valid
+ssh-cert list               # find the serial number
 ssh-cert revoke -serial 2
+ssh alice@cert-server       # Permission denied (after about 5 seconds)
 ```
 
-Within about 5 seconds the server downloads the new KRL, and the certificate is refused even though it hasn't expired (`revoked by file /etc/ssh/revoked.krl` in the server log). You can also check a certificate against the KRL yourself:
-
-```bash
-wget -qO /tmp/krl $SSH_CA_URL/krl
-ssh-keygen -Qf /tmp/krl ~/.ssh/id_ed25519-cert.pub
-# /root/.ssh/id_ed25519-cert.pub (/root/.ssh/id_ed25519-cert.pub): REVOKED
-```
-
-### 7. A certificate from another CA is useless
-
-Anyone can run `ssh-keygen -s`, but the server trusts only its own CA:
+**Try a fake CA.** Anyone can sign a certificate, but the server trusts only its own CA:
 
 ```bash
 ssh-keygen -t ed25519 -N '' -f fake_ca
@@ -172,49 +78,71 @@ ssh-keygen -s fake_ca -I mallory -n alice -V +10m mallory.pub
 ssh -i mallory alice@cert-server     # Permission denied
 ```
 
-## Configure the certificate lifetime
+## Change the 10-minute limit
 
-The limit is set in two places.
-
-**Global limit**: `USER_CERT_MAX_TTL` in [`.env`](.env) (default `10m`). Docker Compose reads this file automatically:
+Edit [`.env`](.env) and restart the CA:
 
 ```bash
-# .env
 USER_CERT_MAX_TTL=30m
 ```
 ```bash
-docker compose up -d     # recreates the CA with the new limit
+docker compose up -d
 ```
 
-For a quick one-off test, set it in the shell instead. The shell value wins over `.env`:
+You can also give one user their own limit with `max_ttl` in [`ca/users.json`](ca/users.json). Bob already has `"max_ttl": "5m"`. Restart with `docker compose restart ssh-ca` after editing it.
+
+## Run the tests
 
 ```bash
-USER_CERT_MAX_TTL=2m docker compose up -d ssh-ca
+./test.sh       # about 75 seconds; ends with "22 passed, 0 failed"
 ```
 
-**Per-user limit**: `max_ttl` in [`ca/users.json`](ca/users.json) replaces the global limit for that user. It can be shorter or longer:
-
-```json
-"bob": { "password": "bob-pass", "principals": ["bob"], "max_ttl": "5m" }
-```
-```bash
-docker compose restart ssh-ca   # users.json is read at startup
-```
-
-Durations use Go syntax: `90s`, `10m`, `1h30m`, `8h`. The CA logs the limit for each user when it starts, and refuses to start if a value is invalid:
+## Clean up
 
 ```bash
-docker compose logs ssh-ca | grep "loaded users"
-# loaded users: alice (max 10m0s), bob (max 5m0s)
+docker compose down -v      # -v also deletes the CA's keys
 ```
 
-The limit is a ceiling: when you log in, the certificate gets the full limit unless you ask for less with `-ttl`. A request above the limit is refused, not shortened. New limits apply only to certificates issued after the change, and certificates already issued keep their original expiry.
+---
 
-`HOST_CERT_TTL` in the same `.env` sets the lifetime of host certificates (default `720h`, 30 days).
+<details>
+<summary><b>Reference: how the server is set up</b></summary>
 
-## From your own machine (optional)
+When `cert-server` starts, [`server/entrypoint.sh`](server/entrypoint.sh):
 
-If you have Go installed, you can use the CLI on your machine against the published ports. Use a separate key file so your own `~/.ssh/id_ed25519` is not touched:
+1. downloads the CA's public key for users and trusts it (`TrustedUserCAKeys`),
+2. creates a host key and gets a host certificate for it (`HostCertificate`),
+3. downloads the revocation list and refreshes it every 5 seconds (`RevokedKeys`).
+
+Which certificate names (principals) may log in to which account is set in [`server/Dockerfile`](server/Dockerfile):
+
+| Account  | Accepts principal | Who has it |
+|----------|-------------------|------------|
+| `alice`  | `alice`           | alice      |
+| `bob`    | `bob`             | bob        |
+| `deploy` | `ops`             | alice      |
+
+Every login is logged with the certificate's ID and serial: `docker compose logs cert-server | grep Accepted`.
+
+</details>
+
+<details>
+<summary><b>Reference: settings</b></summary>
+
+| Setting | Where | Default |
+|---------|-------|---------|
+| `USER_CERT_MAX_TTL`: longest user certificate | [`.env`](.env) | `10m` |
+| `max_ttl`: limit for one user (shorter or longer) | [`ca/users.json`](ca/users.json) | the global limit |
+| `HOST_CERT_TTL`: host certificate lifetime | [`.env`](.env) | `720h` (30 days) |
+
+Durations look like `90s`, `10m`, `1h30m`. A request above the limit is refused, not shortened. New limits apply to new certificates only. The CA refuses to start if a value is invalid.
+
+</details>
+
+<details>
+<summary><b>Reference: use it from your own machine</b></summary>
+
+With Go installed, use the published ports. Use a separate key file so your own `~/.ssh/id_ed25519` is not touched:
 
 ```bash
 export SSH_CA_URL=http://localhost:9000
@@ -223,48 +151,37 @@ go run ./cmd/ssh-cert login -u alice -key ./alice_key
 ssh -p 2223 -i ./alice_key alice@localhost
 ```
 
-The host certificate lists both `cert-server` and `localhost`, so host verification works here too.
+</details>
 
-## Automated tests
-
-[`test.sh`](test.sh) runs every scenario above and checks the result (about 75 seconds, because it waits for a 1-minute certificate to expire):
-
-```bash
-./test.sh
-# ...
-# 22 passed, 0 failed
-```
-
-## CA API
+<details>
+<summary><b>Reference: CA API</b></summary>
 
 | Method & path | Auth | Purpose |
 |---------------|------|---------|
-| `GET /ca/user.pub` | none | User CA public key, for `TrustedUserCAKeys` |
-| `GET /ca/host.pub` | none | Host CA public key, for `@cert-authority` in `known_hosts` |
-| `POST /sign/user` | username + password | `{"username", "password", "public_key", "ttl"?}` returns the certificate. `ttl` may be shorter than the user's limit, never longer |
-| `POST /sign/host` | `Bearer` host enrollment token | `{"public_key", "hostnames"}` returns a host certificate |
-| `GET /krl` | none | Current KRL (binary), for `RevokedKeys` |
-| `GET /certs` | `Bearer` admin token | Issued user certificates |
-| `POST /revoke` | `Bearer` admin token | `{"serial": N}` |
+| `GET /ca/user.pub` | none | CA public key for user certificates (`TrustedUserCAKeys`) |
+| `GET /ca/host.pub` | none | CA public key for host certificates (`@cert-authority`) |
+| `POST /sign/user` | username + password | `{"username", "password", "public_key", "ttl"?}` returns a certificate |
+| `POST /sign/host` | host enrollment token | `{"public_key", "hostnames"}` returns a host certificate |
+| `GET /krl` | none | Revocation list (`RevokedKeys`) |
+| `GET /certs` | admin token | List issued certificates |
+| `POST /revoke` | admin token | `{"serial": N}` |
 
-Certificates are signed with [`golang.org/x/crypto/ssh`](https://pkg.go.dev/golang.org/x/crypto/ssh), and the KRL is encoded in Go following OpenSSH's [PROTOCOL.krl](https://github.com/openssh/openssh-portable/blob/master/PROTOCOL.krl) ([`krl.go`](cmd/ssh-ca/krl.go)).
+Code: [`cmd/ssh-ca`](cmd/ssh-ca) (the CA) and [`cmd/ssh-cert`](cmd/ssh-cert) (the client).
 
-## Lab shortcuts you should not copy to production
+</details>
+
+<details>
+<summary><b>Reference: lab shortcuts you should not copy to production</b></summary>
 
 | In this lab | In production |
 |-------------|---------------|
 | Plain HTTP | HTTPS only |
-| Passwords in `users.json` | SSO / OIDC with MFA before signing |
-| CA private keys in a Docker volume | An HSM or cloud KMS, or a dedicated hardened machine |
-| Static admin and enrollment tokens | Per-host identity (cloud instance identity, mTLS) |
-| `ValidAfter` = now | Back-date by a minute or two to allow for clock drift between machines |
-| `PerSourcePenalties no` in `sshd_config` | Keep the default (on); the lab turns it off only because the tests fail on purpose |
-| KRL polled every 5 seconds | Push or poll less often, and alert if a server's KRL gets old |
+| Passwords in `users.json` | SSO with MFA before signing |
+| CA private keys in a Docker volume | An HSM, cloud KMS, or a dedicated hardened machine |
+| Fixed admin and enrollment tokens | A real identity for each host |
+| Certificates start exactly "now" | Start a minute or two early, in case clocks differ |
+| `PerSourcePenalties no` on the server | Keep it on; the lab turns it off because the tests fail on purpose |
 
-Ready-made tools that do all this: HashiCorp Vault (SSH secrets engine), Smallstep `step-ca`, Teleport.
+Ready-made tools that do this: HashiCorp Vault, Smallstep `step-ca`, Teleport.
 
-## Clean up
-
-```bash
-docker compose down -v   # -v also deletes the CA keys in the ca-data volume
-```
+</details>
