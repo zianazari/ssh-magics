@@ -15,7 +15,7 @@ PubkeyAuthentication yes
 AuthorizedKeysFile none
 
 # Trust user certificates signed by this CA ...
-TrustedUserCAKeys /etc/ssh/user_ca.pub
+TrustedUserCAKeys /etc/ssh/ca_user_signing_key.pub
 # ... for a Unix account only if the certificate has one of the principals
 #     listed in /etc/ssh/principals/<account>.
 AuthorizedPrincipalsFile /etc/ssh/principals/%u

@@ -9,8 +9,8 @@ echo "Waiting for the CA at $CA ..."
 until curl -fsS "$CA/health" >/dev/null 2>&1; do sleep 1; done
 
 # 1. Trust user certificates signed by the user CA.
-curl -fsS "$CA/ca/user.pub" -o /etc/ssh/user_ca.pub
-echo "Trusting user CA: $(ssh-keygen -lf /etc/ssh/user_ca.pub)"
+curl -fsS "$CA/ca/user.pub" -o /etc/ssh/ca_user_signing_key.pub
+echo "Trusting user CA: $(ssh-keygen -lf /etc/ssh/ca_user_signing_key.pub)"
 
 # 2. Create a host key and get it signed by the host CA.
 [ -f "$KEY" ] || ssh-keygen -q -t ed25519 -N '' -f "$KEY"

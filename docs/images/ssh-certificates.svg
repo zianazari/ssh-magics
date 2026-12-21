@@ -59,6 +59,6 @@
 <text x="748" y="230" text-anchor="start" font-size="13" font-weight="700" fill="#0d9488" stroke="#ffffff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">setup: user CA public key,</text>
 <text x="748" y="248" text-anchor="start" font-size="13" font-weight="700" fill="#0d9488" stroke="#ffffff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">host certificate, KRL</text>
 <rect x="30" y="600" width="940" height="74" rx="10" fill="#0f172a"/>
-<text x="50" y="632" font-size="15" font-family="SFMono-Regular, Menlo, Consolas, monospace" xml:space="preserve"><tspan fill="#94a3b8">CA signs: </tspan><tspan fill="#22c55e">$ </tspan><tspan fill="#e2e8f0">ssh-keygen -s user_ca -I alice -n alice,ops -V +10m id_ed25519.pub</tspan></text>
+<text x="50" y="632" font-size="15" font-family="SFMono-Regular, Menlo, Consolas, monospace" xml:space="preserve"><tspan fill="#94a3b8">CA signs: </tspan><tspan fill="#22c55e">$ </tspan><tspan fill="#e2e8f0">ssh-keygen -s ca_user_signing_key -I alice -n alice,ops -V +10m id_ed25519.pub</tspan></text>
 <text x="50" y="658" font-size="15" font-family="SFMono-Regular, Menlo, Consolas, monospace" xml:space="preserve"><tspan fill="#94a3b8">you:      </tspan><tspan fill="#22c55e">$ </tspan><tspan fill="#e2e8f0">ssh alice@server        # ssh uses id_ed25519-cert.pub automatically</tspan></text>
 </svg>

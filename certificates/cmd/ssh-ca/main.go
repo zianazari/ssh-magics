@@ -98,7 +98,7 @@ func main() {
 	if err := os.MkdirAll(dataDir, 0o700); err != nil {
 		log.Fatal(err)
 	}
-	if s.userCA, err = loadOrCreateKey(filepath.Join(dataDir, "user_ca")); err != nil {
+	if s.userCA, err = loadOrCreateKey(filepath.Join(dataDir, "ca_user_signing_key")); err != nil {
 		log.Fatal(err)
 	}
 	if s.hostCA, err = loadOrCreateKey(filepath.Join(dataDir, "host_ca")); err != nil {

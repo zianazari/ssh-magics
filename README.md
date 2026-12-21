@@ -281,13 +281,13 @@ With **SSH certificates**, a **Certificate Authority (CA)** signs your public ke
 You send only your **public** key. The CA checks who you are (in real setups usually through SSO), then signs:
 
 ```bash
-ssh-keygen -s user_ca -I alice -n alice,ops -V +10m id_ed25519.pub
+ssh-keygen -s ca_user_signing_key -I alice -n alice,ops -V +10m id_ed25519.pub
 # creates id_ed25519-cert.pub
 ```
 
 | Flag | Meaning |
 |------|---------|
-| `-s user_ca` | Sign with the CA's private key |
+| `-s ca_user_signing_key` | Sign with the CA's private key |
 | `-I alice` | Key ID: a label that appears in the server's logs for every login |
 | `-n alice,ops` | Principals: who this certificate may log in as |
 | `-V +10m` | Valid from now for 10 minutes |
@@ -301,7 +301,7 @@ Look inside a certificate with `ssh-keygen -L -f id_ed25519-cert.pub`. When you 
 On the server, in `/etc/ssh/sshd_config`:
 
 ```
-TrustedUserCAKeys        /etc/ssh/user_ca.pub
+TrustedUserCAKeys        /etc/ssh/ca_user_signing_key.pub
 AuthorizedPrincipalsFile /etc/ssh/principals/%u
 ```
 
@@ -348,7 +348,7 @@ To block a certificate before it expires, put it in a **KRL** (Key Revocation Li
 
 ```bash
 echo "serial: 42" > revoke.txt
-ssh-keygen -k -f revoked.krl -s user_ca.pub revoke.txt   # build the KRL
+ssh-keygen -k -f revoked.krl -s ca_user_signing_key.pub revoke.txt   # build the KRL
 ssh-keygen -Q -f revoked.krl id_ed25519-cert.pub          # check a certificate
 ```
 ```
