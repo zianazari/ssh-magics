@@ -101,7 +101,7 @@ func main() {
 	if s.userCA, err = loadOrCreateKey(filepath.Join(dataDir, "ca_user_signing_key")); err != nil {
 		log.Fatal(err)
 	}
-	if s.hostCA, err = loadOrCreateKey(filepath.Join(dataDir, "host_ca")); err != nil {
+	if s.hostCA, err = loadOrCreateKey(filepath.Join(dataDir, "ca_host_signing_key")); err != nil {
 		log.Fatal(err)
 	}
 	if err := s.loadUsers(usersFile); err != nil {

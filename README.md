@@ -329,7 +329,7 @@ The same idea works the other way. The CA signs each **server's** host key, and 
 
 ```bash
 # on the CA
-ssh-keygen -s host_ca -I web-01 -h -n web-01,web-01.example.com -V +30d ssh_host_ed25519_key.pub
+ssh-keygen -s ca_host_signing_key -I web-01 -h -n web-01,web-01.example.com -V +30d ssh_host_ed25519_key.pub
 ```
 ```
 # server: /etc/ssh/sshd_config
