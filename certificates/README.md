@@ -40,6 +40,48 @@ That's it. After 10 minutes, step 3 stops working. Run step 2 again to get a new
 
 To see what's inside the certificate, run `ssh-keygen -Lf ~/.ssh/id_ed25519-cert.pub`.
 
+## What is `ssh-cert`?
+
+`ssh-cert` is a small tool written for this lab, in Go ([code](cmd/ssh-cert/main.go)). It is **not** part of OpenSSH. It only saves typing: it creates your key, talks to the CA over HTTP, and saves the files where `ssh` looks for them.
+
+| Command | What it does |
+|---------|--------------|
+| `ssh-cert trust` | Adds the CA's host key to `~/.ssh/known_hosts` |
+| `ssh-cert login -u alice` | Creates a key pair if needed, sends the public key to the CA, saves the certificate |
+| `ssh-cert list` | Lists issued certificates (admin) |
+| `ssh-cert revoke -serial 2` | Revokes a certificate (admin) |
+
+### The same without `ssh-cert`
+
+Run these on your own machine, from the `certificates` folder (they need `curl` and `jq`). The CA is at `localhost:9000` and the server at `localhost:2223`. A separate key file (`./alice_key`) keeps your own `~/.ssh/id_ed25519` untouched.
+
+```bash
+# ssh-cert trust
+echo "@cert-authority * $(curl -s localhost:9000/ca/host.pub)" >> ~/.ssh/known_hosts
+
+# ssh-cert login -u alice
+ssh-keygen -t ed25519 -N '' -f ./alice_key
+curl -s localhost:9000/sign/user \
+  -d "{\"username\":\"alice\",\"password\":\"alice-pass\",\"public_key\":\"$(cat ./alice_key.pub)\"}" \
+  | jq -j .certificate > ./alice_key-cert.pub
+
+ssh -p 2223 -i ./alice_key alice@localhost
+
+# ssh-cert list
+curl -s -H "Authorization: Bearer admin-secret" localhost:9000/certs
+
+# ssh-cert revoke -serial 2
+curl -s -H "Authorization: Bearer admin-secret" localhost:9000/revoke -d '{"serial": 2}'
+```
+
+What the CA does when it signs is the standard OpenSSH command. The difference is that the CA keeps its private key to itself and checks your password first:
+
+```bash
+ssh-keygen -s ca_user_signing_key -I alice -n alice,ops -V +10m id_ed25519.pub
+```
+
+In real setups, a ready-made tool plays the role of `ssh-cert`: `step ssh login` (Smallstep), `vault write ssh-client-signer/sign/...` (HashiCorp Vault) or `tsh login` (Teleport).
+
 ## More to try
 
 All of these run inside the client.
