@@ -6,3 +6,7 @@ __pycache__/
 certificates/*_key
 certificates/*_key.pub
 certificates/*_key-cert.pub
+
+# key created when trying passwordless login in the tunneling lab
+lab_key
+lab_key.pub

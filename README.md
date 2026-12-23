@@ -2,8 +2,77 @@
 
 Cool things you can do with SSH, plus a small Docker lab to try each one yourself.
 
+- [Passwordless login with SSH keys](#passwordless-login-with-ssh-keys): log in with a key pair instead of a password
 - [SSH Tunneling (Port Forwarding)](#ssh-tunneling-ssh-port-forwarding): local, remote and dynamic, with a [Docker lab](#hands-on-lab-docker-compose)
 - [SSH Certificates](#ssh-certificates-short-lived-access): short-lived access through a CA, with a [Go lab](certificates/)
+
+## Passwordless login with SSH keys
+
+Instead of typing a password, you prove who you are with a **key pair**. The **private key** stays on your machine, and the **public key** goes on the server. You set it up once, and after that `ssh` logs you in without asking for a password.
+
+![Passwordless login with SSH keys](docs/images/ssh-keys.svg)
+
+### Set it up
+
+```bash
+ssh-keygen -t ed25519      # 1. create a key pair (once)
+ssh-copy-id user@server    # 2. copy the public key to the server (asks for the password one last time)
+ssh user@server            # 3. log in, with no password
+```
+
+Step 1 creates two files:
+
+| File | What it is | Share it? |
+|------|------------|-----------|
+| `~/.ssh/id_ed25519` | Private key | **Never**. It stays on your machine |
+| `~/.ssh/id_ed25519.pub` | Public key | Yes. It goes on every server you want to log in to |
+
+Step 2 adds your public key to `~/.ssh/authorized_keys` on the server. Without `ssh-copy-id`, you can do the same by hand:
+
+```bash
+cat ~/.ssh/id_ed25519.pub | ssh user@server \
+  'mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys'
+```
+
+At login, the server sends a random challenge. Your `ssh` signs it with the private key, and the server checks the signature with the public key in `authorized_keys`. The private key itself never leaves your machine.
+
+### Passphrase and ssh-agent
+
+`ssh-keygen` asks for a **passphrase**. It encrypts the private key on disk, so a stolen key file is useless without it. Use one.
+
+So that you don't have to type the passphrase on every connection, load the key into **ssh-agent** once:
+
+```bash
+ssh-add ~/.ssh/id_ed25519                          # Linux: once per session
+ssh-add --apple-use-keychain ~/.ssh/id_ed25519     # macOS: remembered in the Keychain
+```
+
+### Tips
+
+- **Several servers or keys:** add a `Host` block to `~/.ssh/config` with `HostName`, `User` and `IdentityFile`, then just run `ssh myserver`.
+- **Permissions matter:** `sshd` ignores your key if the files are too open. Use `chmod 700 ~/.ssh` and `chmod 600 ~/.ssh/authorized_keys` on the server, and `chmod 600 ~/.ssh/id_ed25519` on your machine.
+- **Turn off password login** on the server once keys work: `PasswordAuthentication no` in `/etc/ssh/sshd_config`. Keep one session open while you test, so you can't lock yourself out.
+- **Something doesn't work?** `ssh -v user@server` shows which keys are tried and why they are refused.
+- **Many servers and users?** Copying keys everywhere doesn't scale, and the keys never expire. See [SSH Certificates](#ssh-certificates-short-lived-access).
+
+### Try it in the lab
+
+The [tunneling lab's](#hands-on-lab-docker-compose) server accepts both passwords and keys. Use a separate key file so your own `~/.ssh/id_ed25519` stays untouched:
+
+```bash
+docker compose up -d
+ssh-keygen -t ed25519 -f ./lab_key                      # press Enter twice: no passphrase (lab only)
+ssh-copy-id -F ssh_config -i ./lab_key remote-server    # password: password (the last time)
+ssh -F ssh_config -i ./lab_key remote-server            # no password
+```
+
+The lab's tunnel commands also stop asking for a password when you add `-i ./lab_key`. For example:
+
+```bash
+ssh -F ssh_config -i ./lab_key -N -L 15432:localhost:5432 remote-server
+```
+
+The key is stored inside the `remote-server` container, so run `ssh-copy-id` again after you recreate it.
 
 ## SSH Tunneling (SSH Port Forwarding)
 
@@ -116,7 +185,7 @@ docker compose ps
 The included [`ssh_config`](ssh_config) file maps the name `remote-server` to `localhost:2222`, so the lab commands look like the examples above. Use it with `-F ssh_config` from the repo root.
 
 > [!NOTE]
-> Every `ssh` command in this lab asks for a password. The SSH password is **`password`** (user `user`).
+> Every `ssh` command in this lab asks for a password. The SSH password is **`password`** (user `user`). To stop typing it, [set up a key](#try-it-in-the-lab).
 
 ### SSH flags used in this lab: `-F`, `-N` and `-f`
 

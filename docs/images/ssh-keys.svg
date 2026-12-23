@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="580" viewBox="0 0 1000 580" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif">
+<defs><marker id="m-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker><marker id="m-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="m-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9333ea"/></marker><marker id="m-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="m-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker><marker id="m-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="m-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0d9488"/></marker>
+<linearGradient id="tun" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#fde68a"/><stop offset="0.5" stop-color="#f59e0b"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+<linearGradient id="tunv" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#fde68a"/><stop offset="0.5" stop-color="#f59e0b"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+<pattern id="brick" width="14" height="12" patternUnits="userSpaceOnUse">
+<rect width="14" height="12" fill="#b91c1c"/><path d="M0,6 H14 M7,0 V6 M0,6 V12" stroke="#fecaca" stroke-width="1.2"/></pattern>
+<filter id="sh" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.15"/></filter>
+</defs>
+<rect width="1000" height="580" rx="16" fill="#ffffff"/>
+<text x="500.0" y="42" text-anchor="middle" font-size="24" font-weight="700" fill="#0f172a">Passwordless login with SSH keys</text>
+<rect x="30" y="70" width="330" height="300" rx="14" fill="#eff6ff" filter="url(#sh)"/>
+<rect x="30" y="70" width="330" height="40" rx="14" fill="#2563eb"/><rect x="30" y="90" width="330" height="20" fill="#2563eb"/>
+<rect x="30" y="70" width="330" height="300" rx="14" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+<text x="195.0" y="97" text-anchor="middle" font-size="17" font-weight="700" fill="#ffffff">Your machine</text>
+<rect x="640" y="70" width="330" height="300" rx="14" fill="#f0fdf4" filter="url(#sh)"/>
+<rect x="640" y="70" width="330" height="40" rx="14" fill="#16a34a"/><rect x="640" y="90" width="330" height="20" fill="#16a34a"/>
+<rect x="640" y="70" width="330" height="300" rx="14" fill="none" stroke="#16a34a" stroke-width="2.5"/>
+<text x="805.0" y="97" text-anchor="middle" font-size="17" font-weight="700" fill="#ffffff">Server</text>
+<rect x="55" y="120" width="280" height="56" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<text x="195.0" y="145.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">id_ed25519</text>
+<text x="195.0" y="164.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#2563eb" font-family="SFMono-Regular, Menlo, Consolas, monospace">private key · never leaves</text>
+<rect x="55" y="190" width="280" height="56" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<text x="195.0" y="215.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">id_ed25519.pub</text>
+<text x="195.0" y="234.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#2563eb" font-family="SFMono-Regular, Menlo, Consolas, monospace">public key · safe to share</text>
+<rect x="665" y="120" width="280" height="56" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+<text x="805.0" y="145.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">~/.ssh/authorized_keys</text>
+<text x="805.0" y="164.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#16a34a" font-family="SFMono-Regular, Menlo, Consolas, monospace">your public key, added once</text>
+<circle cx="680" cy="290" r="10" fill="#16a34a"/><path d="M675.5,290 L679,293.8 L685,286.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="700" y="295" text-anchor="start" font-size="14" font-weight="400" fill="#0f172a">signature matches the key</text>
+<circle cx="680" cy="324" r="10" fill="#16a34a"/><path d="M675.5,324 L679,327.8 L685,320.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="700" y="329" text-anchor="start" font-size="14" font-weight="400" fill="#0f172a">logged in, no password</text>
+<path d="M337,218 L661,160" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#m-blue)"/>
+<circle cx="400" cy="207" r="13" fill="#2563eb" stroke="#fff" stroke-width="2.5"/><text x="400" y="212" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">0</text>
+<text x="500" y="234" text-anchor="middle" font-size="13" font-weight="700" fill="#2563eb" stroke="#ffffff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">once: copy the public key</text>
+<text x="500" y="251" text-anchor="middle" font-size="12.5" font-weight="400" fill="#2563eb" font-family="SFMono-Regular, Menlo, Consolas, monospace" stroke="#ffffff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">(ssh-copy-id)</text>
+<path d="M364,286 L636,286" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#m-blue)"/>
+<circle cx="380" cy="286" r="13" fill="#2563eb" stroke="#fff" stroke-width="2.5"/><text x="380" y="291" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">1</text>
+<text x="500" y="277" text-anchor="middle" font-size="13" font-weight="700" fill="#2563eb" stroke="#ffffff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">I want to log in with this key</text>
+<path d="M636,321 L364,321" fill="none" stroke="#16a34a" stroke-width="2.5" marker-end="url(#m-green)"/>
+<circle cx="620" cy="321" r="13" fill="#16a34a" stroke="#fff" stroke-width="2.5"/><text x="620" y="326" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">2</text>
+<text x="500" y="312" text-anchor="middle" font-size="13" font-weight="700" fill="#16a34a" stroke="#ffffff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">prove it: sign this challenge</text>
+<path d="M364,356 L636,356" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#m-blue)"/>
+<circle cx="380" cy="356" r="13" fill="#2563eb" stroke="#fff" stroke-width="2.5"/><text x="380" y="361" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">3</text>
+<text x="500" y="347" text-anchor="middle" font-size="13" font-weight="700" fill="#2563eb" stroke="#ffffff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">challenge signed with private key</text>
+<text x="195" y="290" text-anchor="middle" font-size="13" font-weight="700" fill="#475569">every login:</text>
+<text x="195" y="308" text-anchor="middle" font-size="13" font-weight="400" fill="#475569">steps 1 – 3, automatic</text>
+<rect x="30" y="400" width="940" height="100" rx="10" fill="#0f172a"/>
+<text x="50" y="432" font-size="15" font-family="SFMono-Regular, Menlo, Consolas, monospace" xml:space="preserve"><tspan fill="#94a3b8">once:      </tspan><tspan fill="#22c55e">$ </tspan><tspan fill="#e2e8f0">ssh-keygen -t ed25519            # create the key pair</tspan></text>
+<text x="50" y="458" font-size="15" font-family="SFMono-Regular, Menlo, Consolas, monospace" xml:space="preserve"><tspan fill="#94a3b8">once:      </tspan><tspan fill="#22c55e">$ </tspan><tspan fill="#e2e8f0">ssh-copy-id user@server          # copy the public key</tspan></text>
+<text x="50" y="484" font-size="15" font-family="SFMono-Regular, Menlo, Consolas, monospace" xml:space="preserve"><tspan fill="#94a3b8">each time: </tspan><tspan fill="#22c55e">$ </tspan><tspan fill="#e2e8f0">ssh user@server                  # no password</tspan></text>
+<text x="500" y="555" text-anchor="middle" font-size="13.5" font-weight="400" fill="#475569">The private key never leaves your machine. The server only ever sees the public key and a signature.</text>
+</svg>
