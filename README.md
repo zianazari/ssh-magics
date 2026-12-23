@@ -57,22 +57,55 @@ ssh-add --apple-use-keychain ~/.ssh/id_ed25519     # macOS: remembered in the Ke
 
 ### Try it in the lab
 
-The [tunneling lab's](#hands-on-lab-docker-compose) server accepts both passwords and keys. Use a separate key file so your own `~/.ssh/id_ed25519` stays untouched:
+This repo includes a small SSH server that runs in Docker, so you can try everything above safely. It accepts both a password and keys.
+
+| Server | User | Password |
+|--------|------|----------|
+| `localhost:2222` | `user` | `password` |
+
+The file [`ssh_config`](ssh_config) in the repo gives this server the short name `remote-server`, so `ssh -F ssh_config remote-server` means `ssh -p 2222 user@localhost`.
+
+Run these from the repo folder:
+
+**1. Start the server**
 
 ```bash
 docker compose up -d
-ssh-keygen -t ed25519 -f ./lab_key                      # press Enter twice: no passphrase (lab only)
-ssh-copy-id -F ssh_config -i ./lab_key remote-server    # password: password (the last time)
-ssh -F ssh_config -i ./lab_key remote-server            # no password
 ```
 
-The lab's tunnel commands also stop asking for a password when you add `-i ./lab_key`. For example:
+**2. Create a key pair.** Use a separate file (`./lab_key`) so your own `~/.ssh/id_ed25519` stays untouched. Press Enter twice for no passphrase (fine for a lab):
 
 ```bash
-ssh -F ssh_config -i ./lab_key -N -L 15432:localhost:5432 remote-server
+ssh-keygen -t ed25519 -f ./lab_key
 ```
 
-The key is stored inside the `remote-server` container, so run `ssh-copy-id` again after you recreate it.
+**3. Try the key: it doesn't work yet.** The server doesn't know your public key, so it falls back to asking for the password. Press `Ctrl+C`:
+
+```bash
+ssh -F ssh_config -i ./lab_key remote-server
+# user@localhost's password:     <- Ctrl+C
+```
+
+**4. Copy the public key to the server.** This is the last time you type the password (`password`):
+
+```bash
+ssh-copy-id -F ssh_config -i ./lab_key remote-server
+```
+
+**5. Log in again: no password.**
+
+```bash
+ssh -F ssh_config -i ./lab_key remote-server
+```
+
+**6. Look at what changed on the server.** Your public key is now in `authorized_keys`. It is the same line as in `./lab_key.pub`:
+
+```bash
+ssh -F ssh_config -i ./lab_key remote-server cat .ssh/authorized_keys
+cat ./lab_key.pub
+```
+
+The key is stored inside the server's container. If you recreate it (`docker compose down` and `up` again), repeat step 4.
 
 ## SSH Tunneling (SSH Port Forwarding)
 
