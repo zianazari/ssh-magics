@@ -2,9 +2,92 @@
 
 Cool things you can do with SSH, plus a small Docker lab to try each one yourself.
 
+- [Run commands on a remote server](#run-commands-on-a-remote-server): run a command without logging in
 - [Passwordless login with SSH keys](#passwordless-login-with-ssh-keys): log in with a key pair instead of a password
 - [SSH Tunneling (Port Forwarding)](#ssh-tunneling-ssh-port-forwarding): local, remote and dynamic, with a [Docker lab](#hands-on-lab-docker-compose)
 - [SSH Certificates](#ssh-certificates-short-lived-access): short-lived access through a CA, with a [Go lab](certificates/)
+
+## Run commands on a remote server
+
+You don't have to log in to a server to run something on it. Put the command after the address: `ssh` runs it on the server, prints the output on your machine, and disconnects.
+
+```bash
+ssh user@192.168.1.100 "uptime"
+```
+
+![Run commands on a remote server](docs/images/ssh-remote-command.svg)
+
+### Several commands
+
+Put them in one string:
+
+```bash
+ssh user@server "hostname; uptime; df -h /"      # ; runs every command
+ssh user@server "cd /var/www && git pull"        # && stops at the first failure
+```
+
+For longer scripts, send them on standard input to a shell on the server:
+
+```bash
+ssh user@server 'sh -s' <<'EOF'
+echo "Running on $(hostname)"
+free -m
+EOF
+
+ssh user@server 'sh -s' < my-script.sh           # run a LOCAL script on the server
+```
+
+### Things to know
+
+**Quotes decide where variables are expanded.** With double quotes, your own shell fills in `$HOME` before `ssh` runs. With single quotes, the server does:
+
+```bash
+ssh user@server "echo $HOME"    # YOUR home folder, e.g. /Users/you
+ssh user@server 'echo $HOME'    # the server's home folder, e.g. /home/user
+```
+
+**Pipes can run on either side:**
+
+```bash
+ssh user@server "grep error /var/log/app.log"         # grep runs on the server
+ssh user@server "cat /var/log/app.log" | grep error   # grep runs on your machine
+```
+
+**The exit code comes back,** so it works in scripts:
+
+```bash
+ssh user@server "systemctl is-active nginx" || echo "nginx is down"
+```
+
+**Interactive programs need `-t`** (a terminal): `ssh -t user@server top`
+
+**Several servers:**
+
+```bash
+for host in web1 web2 web3; do ssh "$host" uptime; done
+```
+
+### Try it on the lab server
+
+This repo includes a small SSH server that runs in Docker, so you can try everything here safely:
+
+| Server | User | Password |
+|--------|------|----------|
+| `localhost:2222` | `user` | `password` |
+
+The file [`ssh_config`](ssh_config) gives this server the short name `remote-server`, so `ssh -F ssh_config remote-server` means `ssh -p 2222 user@localhost`. Run these from the repo folder. Each command asks for the password (`password`):
+
+```bash
+docker compose up -d                                           # start the server
+
+ssh -F ssh_config remote-server "uptime"                       # one command
+ssh -F ssh_config remote-server "hostname; whoami; df -h /"    # several commands
+ssh -F ssh_config remote-server 'echo $HOME'                   # /home/user (expanded on the server)
+ssh -F ssh_config remote-server "echo $HOME"                   # your own home (expanded locally)
+ssh -F ssh_config remote-server "exit 3"; echo "exit code: $?" # exit code: 3
+```
+
+The lab server runs Alpine Linux, which has `sh` but not `bash`, so use `sh -s` for scripts there.
 
 ## Passwordless login with SSH keys
 
@@ -57,17 +140,9 @@ ssh-add --apple-use-keychain ~/.ssh/id_ed25519     # macOS: remembered in the Ke
 
 ### Try it in the lab
 
-This repo includes a small SSH server that runs in Docker, so you can try everything above safely. It accepts both a password and keys.
+Use the same [lab server](#try-it-on-the-lab-server) as in the previous section. It accepts both a password and keys. Run these from the repo folder:
 
-| Server | User | Password |
-|--------|------|----------|
-| `localhost:2222` | `user` | `password` |
-
-The file [`ssh_config`](ssh_config) in the repo gives this server the short name `remote-server`, so `ssh -F ssh_config remote-server` means `ssh -p 2222 user@localhost`.
-
-Run these from the repo folder:
-
-**1. Start the server**
+**1. Start the server** (if it isn't running yet)
 
 ```bash
 docker compose up -d

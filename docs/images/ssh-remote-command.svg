@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="430" viewBox="0 0 1000 430" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif">
+<defs><marker id="m-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker><marker id="m-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="m-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9333ea"/></marker><marker id="m-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="m-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker><marker id="m-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="m-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0d9488"/></marker>
+<linearGradient id="tun" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#fde68a"/><stop offset="0.5" stop-color="#f59e0b"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+<linearGradient id="tunv" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#fde68a"/><stop offset="0.5" stop-color="#f59e0b"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+<pattern id="brick" width="14" height="12" patternUnits="userSpaceOnUse">
+<rect width="14" height="12" fill="#b91c1c"/><path d="M0,6 H14 M7,0 V6 M0,6 V12" stroke="#fecaca" stroke-width="1.2"/></pattern>
+<filter id="sh" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.15"/></filter>
+</defs>
+<rect width="1000" height="430" rx="16" fill="#ffffff"/>
+<text x="500.0" y="42" text-anchor="middle" font-size="24" font-weight="700" fill="#0f172a">Run commands on a remote server</text>
+<rect x="30" y="70" width="400" height="270" rx="14" fill="#eff6ff" filter="url(#sh)"/>
+<rect x="30" y="70" width="400" height="40" rx="14" fill="#2563eb"/><rect x="30" y="90" width="400" height="20" fill="#2563eb"/>
+<rect x="30" y="70" width="400" height="270" rx="14" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+<text x="230.0" y="97" text-anchor="middle" font-size="17" font-weight="700" fill="#ffffff">Your machine</text>
+<rect x="640" y="70" width="330" height="270" rx="14" fill="#f0fdf4" filter="url(#sh)"/>
+<rect x="640" y="70" width="330" height="40" rx="14" fill="#16a34a"/><rect x="640" y="90" width="330" height="20" fill="#16a34a"/>
+<rect x="640" y="70" width="330" height="270" rx="14" fill="none" stroke="#16a34a" stroke-width="2.5"/>
+<text x="805.0" y="97" text-anchor="middle" font-size="17" font-weight="700" fill="#ffffff">Server</text>
+<rect x="50" y="120" width="360" height="200" rx="10" fill="#0f172a"/>
+<circle cx="68" cy="136" r="5" fill="#ef4444"/><circle cx="84" cy="136" r="5" fill="#f59e0b"/><circle cx="100" cy="136" r="5" fill="#22c55e"/>
+<text x="66" y="170" font-size="14" font-family="SFMono-Regular, Menlo, Consolas, monospace" xml:space="preserve"><tspan fill="#22c55e">$ </tspan><tspan fill="#e2e8f0">ssh user@server "uptime"</tspan></text>
+<text x="66" y="196" font-size="13" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#fbbf24" xml:space="preserve"> 10:21:05 up 3 days, load 0.25</text>
+<text x="66" y="222" font-size="13" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#94a3b8" xml:space="preserve"></text>
+<text x="66" y="248" font-size="14" font-family="SFMono-Regular, Menlo, Consolas, monospace" xml:space="preserve"><tspan fill="#22c55e">$ </tspan><tspan fill="#e2e8f0"></tspan></text>
+<text x="66" y="274" font-size="13" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#94a3b8" xml:space="preserve"># still in YOUR shell: no</text>
+<text x="66" y="300" font-size="13" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#94a3b8" xml:space="preserve"># interactive login happened</text>
+<rect x="665" y="115" width="280" height="60" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+<text x="805.0" y="142.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">sshd</text>
+<text x="805.0" y="161.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#16a34a" font-family="SFMono-Regular, Menlo, Consolas, monospace">accepts the connection</text>
+<path d="M805,177 L805,211" fill="none" stroke="#16a34a" stroke-width="2.5" marker-end="url(#m-green)"/>
+<rect x="665" y="215" width="280" height="60" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+<text x="805.0" y="242.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">sh -c "uptime"</text>
+<text x="805.0" y="261.0" text-anchor="middle" font-size="12.5" font-weight="400" fill="#16a34a" font-family="SFMono-Regular, Menlo, Consolas, monospace">runs as user, then exits</text>
+<path d="M432,145 L661,145" fill="none" stroke="#2563eb" stroke-width="3" marker-end="url(#m-blue)"/>
+<circle cx="455" cy="145" r="13" fill="#2563eb" stroke="#fff" stroke-width="2.5"/><text x="455" y="150" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">1</text>
+<text x="545" y="135" text-anchor="middle" font-size="13" font-weight="700" fill="#2563eb" stroke="#ffffff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">command: uptime</text>
+<path d="M661,245 L432,245" fill="none" stroke="#16a34a" stroke-width="3" marker-end="url(#m-green)"/>
+<circle cx="615" cy="245" r="13" fill="#16a34a" stroke="#fff" stroke-width="2.5"/><text x="615" y="250" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">2</text>
+<text x="530" y="235" text-anchor="middle" font-size="13" font-weight="700" fill="#16a34a" stroke="#ffffff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">output + exit code</text>
+<text x="500" y="380" text-anchor="middle" font-size="13.5" font-weight="400" fill="#475569">The command runs on the server, its output is printed on your machine,</text>
+<text x="500" y="402" text-anchor="middle" font-size="13.5" font-weight="400" fill="#475569">and the connection closes. You never get a shell on the server.</text>
+</svg>
